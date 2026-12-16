@@ -1,13 +1,19 @@
 package com.vtvgotv.kitkat.ui;
 
+import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.request.target.Target;
 import com.vtvgotv.kitkat.R;
 import com.vtvgotv.kitkat.model.Channel;
 import java.util.ArrayList;
@@ -45,13 +51,30 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
         holder.tvName.setText(channel.name);
 
         if (channel.logoUrl != null && !channel.logoUrl.isEmpty()) {
+            holder.ivLogo.setVisibility(View.VISIBLE);
+            holder.tvName.setVisibility(View.GONE);
             Glide.with(holder.itemView.getContext())
                     .load(channel.logoUrl)
-                    .override(200, 90)
-                    .placeholder(R.drawable.vtvgo_logo)
+                    .override(220, 100)
+                    .listener(new RequestListener<Drawable>() {
+                        @Override
+                        public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
+                            holder.ivLogo.setVisibility(View.GONE);
+                            holder.tvName.setVisibility(View.VISIBLE);
+                            return false;
+                        }
+
+                        @Override
+                        public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
+                            holder.ivLogo.setVisibility(View.VISIBLE);
+                            holder.tvName.setVisibility(View.GONE);
+                            return false;
+                        }
+                    })
                     .into(holder.ivLogo);
         } else {
-            holder.ivLogo.setImageResource(R.drawable.vtvgo_logo);
+            holder.ivLogo.setVisibility(View.GONE);
+            holder.tvName.setVisibility(View.VISIBLE);
         }
 
         holder.itemView.setOnClickListener(v -> {

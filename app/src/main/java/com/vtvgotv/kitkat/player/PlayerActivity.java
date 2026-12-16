@@ -4,11 +4,15 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
+import com.google.android.exoplayer2.PlaybackException;
+import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.source.hls.HlsMediaSource;
 import com.google.android.exoplayer2.ui.StyledPlayerView;
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
@@ -17,6 +21,7 @@ import com.vtvgotv.kitkat.data.SampleCatalog;
 import com.vtvgotv.kitkat.model.Channel;
 import com.vtvgotv.kitkat.network.NetworkClient;
 import com.vtvgotv.kitkat.ui.ChannelAdapter;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -39,6 +44,8 @@ public class PlayerActivity extends AppCompatActivity {
 
     private ArrayList<Channel> channels = new ArrayList<>();
     private int currentIndex = 0;
+    private String currentRawUrl = "";
+    private boolean triedProxy = false;
 
     @SuppressWarnings("unchecked")
     @Override
@@ -91,7 +98,7 @@ public class PlayerActivity extends AppCompatActivity {
             @Override
             public void onChannelClicked(Channel channel, int position) {
                 channelPickerOverlay.setVisibility(View.GONE);
-                playUrl(channel.name, channel.streamUrl);
+                playUrl(channel.name, channel.streamUrl, false);
             }
 
             @Override
@@ -111,7 +118,7 @@ public class PlayerActivity extends AppCompatActivity {
             @Override
             public void onChannelClicked(Channel channel, int position) {
                 channelPickerOverlay.setVisibility(View.GONE);
-                playUrl(channel.name, channel.streamUrl);
+                playUrl(channel.name, channel.streamUrl, false);
             }
 
             @Override
@@ -139,6 +146,23 @@ public class PlayerActivity extends AppCompatActivity {
         player = new ExoPlayer.Builder(this).build();
         playerView.setPlayer(player);
         playerView.setUseController(false);
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onPlayerError(@NonNull PlaybackException error) {
+                if (!triedProxy && currentRawUrl != null && !currentRawUrl.contains("example.com")) {
+                    triedProxy = true;
+                    try {
+                        String proxied = SampleCatalog.PROXY_PREFIX + URLEncoder.encode(currentRawUrl, "UTF-8");
+                        playUrl(tvOsdChannel.getText().toString(), proxied, true);
+                        return;
+                    } catch (Exception ignored) {
+                    }
+                }
+                Toast.makeText(PlayerActivity.this,
+                        "Không phát được kênh (" + error.getErrorCodeName() + "): " + currentRawUrl,
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void playCurrentChannel() {
@@ -148,18 +172,28 @@ public class PlayerActivity extends AppCompatActivity {
 
         Channel ch = channels.get(currentIndex);
         tvPickerChannelName.setText((currentIndex + 1) + "   " + ch.name);
-        playUrl(ch.name, ch.streamUrl);
+        playUrl(ch.name, ch.streamUrl, false);
     }
 
-    private void playUrl(String title, String url) {
+    private void playUrl(String title, String url, boolean isProxyRetry) {
+        if (!isProxyRetry) {
+            currentRawUrl = url;
+            triedProxy = false;
+        }
         tvTopChannel.setText(title);
         tvOsdChannel.setText(title);
         tvClock.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()));
         showOsdTemporarily();
 
+        if (url == null || url.contains("example.com")) {
+            Toast.makeText(this, "Chưa có link m3u8 cho kênh " + title, Toast.LENGTH_LONG).show();
+            return;
+        }
+
         NetworkClient.getInstance();
         DefaultHttpDataSource.Factory dataSourceFactory =
                 new DefaultHttpDataSource.Factory()
+                        .setUserAgent("Mozilla/5.0 (Linux; Android 4.4.2; TV) AppleWebKit/537.36")
                         .setAllowCrossProtocolRedirects(true);
 
         HlsMediaSource hlsMediaSource = new HlsMediaSource.Factory(dataSourceFactory)

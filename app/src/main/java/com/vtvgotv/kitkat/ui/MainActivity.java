@@ -4,24 +4,38 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.KeyEvent;
 import android.view.View;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.integration.okhttp3.OkHttpUrlLoader;
+import com.bumptech.glide.load.model.GlideUrl;
 import com.vtvgotv.kitkat.R;
 import com.vtvgotv.kitkat.data.PlaylistRepository;
 import com.vtvgotv.kitkat.data.SampleCatalog;
 import com.vtvgotv.kitkat.model.Channel;
+import com.vtvgotv.kitkat.network.NetworkClient;
 import com.vtvgotv.kitkat.player.PlayerActivity;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import okhttp3.Call;
 
 public class MainActivity extends AppCompatActivity {
 
     private View loadingOverlay;
+    private View drawerOverlay;
+    private View epgOverlay;
+    private View exitOverlay;
+    private RecyclerView rvDrawerMenu;
+    private RecyclerView rvEpgGrid;
     private RecyclerView rvHeroCarousel;
     private LinearLayoutManager heroLayoutManager;
     private View[] dots;
@@ -37,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
     private ChannelAdapter vodDramaAdapter;
     private ChannelAdapter vodAnimeAdapter;
     private ChannelAdapter entertainmentAdapter;
+    private EpgAdapter epgAdapter;
 
     private ArrayList<Channel> vtvChannels = new ArrayList<>();
     private ArrayList<Channel> localChannels = new ArrayList<>();
@@ -64,9 +79,19 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        Glide.get(this).getRegistry().replace(
+                GlideUrl.class,
+                InputStream.class,
+                new OkHttpUrlLoader.Factory((Call.Factory) NetworkClient.getInstance().getClient())
+        );
 
         loadingOverlay = findViewById(R.id.loadingOverlay);
+        drawerOverlay = findViewById(R.id.drawerOverlay);
+        epgOverlay = findViewById(R.id.epgOverlay);
+        exitOverlay = findViewById(R.id.exitOverlay);
+
         setupHeroCarousel();
+        setupDrawerAndOverlays();
 
         RecyclerView rvTopPills = findViewById(R.id.rvTopPills);
         rvTopPills.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
@@ -113,7 +138,12 @@ public class MainActivity extends AppCompatActivity {
         autoSlideHandler.postDelayed(this::hideLoading, 1500);
         autoSlideHandler.postDelayed(autoSlideRunnable, 4500);
 
-        PlaylistRepository.loadChannelsAsync(allChannels -> {
+        PlaylistRepository.loadChannelsAsync((allChannels, fromNetwork) -> {
+            if (!fromNetwork) {
+                Toast.makeText(this, "Không tải được danh sách M3U từ mạng, đang dùng danh sách mẫu", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, "Đã tải " + allChannels.size() + " kênh từ M3U", Toast.LENGTH_SHORT).show();
+            }
             ArrayList<Channel> vtv = new ArrayList<>();
             ArrayList<Channel> local = new ArrayList<>();
             ArrayList<Channel> intl = new ArrayList<>();
@@ -134,6 +164,71 @@ public class MainActivity extends AppCompatActivity {
             refreshAdapters();
             hideLoading();
         });
+    }
+
+    private void setupDrawerAndOverlays() {
+        findViewById(R.id.btnOpenDrawer).setOnClickListener(v -> openDrawer());
+
+        rvDrawerMenu = findViewById(R.id.rvDrawerMenu);
+        rvDrawerMenu.setLayoutManager(new LinearLayoutManager(this));
+        List<String> drawerItems = Arrays.asList(
+                "Trang chủ", "Truyền hình", "Lịch phát sóng", "VTV Prime", "VTVcab", "VOD", "Giải trí"
+        );
+        rvDrawerMenu.setAdapter(new DrawerAdapter(drawerItems, (pos, title) -> {
+            drawerOverlay.setVisibility(View.GONE);
+            if (pos == 1) findViewById(R.id.rvChannels).requestFocus();
+            else if (pos == 2) openEpg();
+            else if (pos == 3) findViewById(R.id.rvVtvPrime).requestFocus();
+            else if (pos == 4) findViewById(R.id.rvVtvCab).requestFocus();
+            else if (pos == 5) findViewById(R.id.rvVodMovies).requestFocus();
+            else if (pos == 6) findViewById(R.id.rvEntertainment).requestFocus();
+        }));
+
+        rvEpgGrid = findViewById(R.id.rvEpgGrid);
+        rvEpgGrid.setLayoutManager(new GridLayoutManager(this, 3));
+        epgAdapter = new EpgAdapter((ch, pos) -> openPlayer(vtvChannels, pos));
+        rvEpgGrid.setAdapter(epgAdapter);
+        findViewById(R.id.btnCloseEpg).setOnClickListener(v -> epgOverlay.setVisibility(View.GONE));
+
+        findViewById(R.id.btnExitConfirm).setOnClickListener(v -> finish());
+        findViewById(R.id.btnExitCancel).setOnClickListener(v -> exitOverlay.setVisibility(View.GONE));
+    }
+
+    private void openDrawer() {
+        drawerOverlay.setVisibility(View.VISIBLE);
+        rvDrawerMenu.requestFocus();
+    }
+
+    private void openEpg() {
+        epgAdapter.setChannels(vtvChannels);
+        epgOverlay.setVisibility(View.VISIBLE);
+        rvEpgGrid.requestFocus();
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_MENU) {
+            openDrawer();
+            return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (drawerOverlay.getVisibility() == View.VISIBLE) {
+                drawerOverlay.setVisibility(View.GONE);
+                return true;
+            }
+            if (epgOverlay.getVisibility() == View.VISIBLE) {
+                epgOverlay.setVisibility(View.GONE);
+                return true;
+            }
+            if (exitOverlay.getVisibility() == View.VISIBLE) {
+                exitOverlay.setVisibility(View.GONE);
+                return true;
+            }
+            exitOverlay.setVisibility(View.VISIBLE);
+            findViewById(R.id.btnExitCancel).requestFocus();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     private void setupHeroCarousel() {
@@ -228,6 +323,7 @@ public class MainActivity extends AppCompatActivity {
         vodDramaAdapter.setChannels(vodDrama);
         vodAnimeAdapter.setChannels(vodAnime);
         entertainmentAdapter.setChannels(entertainmentItems);
+        if (epgAdapter != null) epgAdapter.setChannels(vtvChannels);
     }
 
     private void openPlayer(ArrayList<Channel> list, int position) {
