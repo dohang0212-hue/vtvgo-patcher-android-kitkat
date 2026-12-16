@@ -58,6 +58,50 @@ public final class SampleCatalog {
         return ContentFilter.filterList(raw);
     }
 
+    public static List<Channel> getVtvPrimeChannels() {
+        List<Channel> raw = new ArrayList<>();
+        raw.add(new Channel("prime_1", "VTV Prime 1", "VTV Prime", "", "https://example.com/prime1.m3u8", ""));
+        raw.add(new Channel("prime_2", "VTV Prime 2", "VTV Prime", "", "https://example.com/prime2.m3u8", ""));
+        raw.add(new Channel("prime_phim", "VTV Prime Phim", "VTV Prime", "", "https://example.com/primephim.m3u8", ""));
+        raw.add(new Channel("prime_sport", "VTV Prime Thể thao", "VTV Prime", "", "https://example.com/primesport.m3u8", ""));
+        return ContentFilter.filterList(raw);
+    }
+
+    public static List<Channel> getVtvCabChannels() {
+        List<Channel> raw = new ArrayList<>();
+        raw.add(new Channel("onsports", "ON Sports", "VTVcab", "", "https://example.com/onsports.m3u8", ""));
+        raw.add(new Channel("onfootball", "ON Football", "VTVcab", "", "https://example.com/onfootball.m3u8", ""));
+        raw.add(new Channel("oncine", "ON Cine", "VTVcab", "", "https://example.com/oncine.m3u8", ""));
+        raw.add(new Channel("onmovies", "ON Movies", "VTVcab", "", "https://example.com/onmovies.m3u8", ""));
+        raw.add(new Channel("onkids", "ON Kids", "VTVcab", "", "https://example.com/onkids.m3u8", ""));
+        raw.add(new Channel("bibi", "BiBi", "VTVcab", "", "https://example.com/bibi.m3u8", ""));
+        return ContentFilter.filterList(raw);
+    }
+
+    public static List<Channel> getVodMovies() {
+        List<Channel> raw = new ArrayList<>();
+        raw.add(new Channel("vod_movie_1", "Phim Điện Ảnh Việt", "Phim điện ảnh", "", "https://example.com/movie1.m3u8", ""));
+        raw.add(new Channel("vod_movie_2", "Phim Chiếu Rạp", "Phim điện ảnh", "", "https://example.com/movie2.m3u8", ""));
+        raw.add(new Channel("vod_movie_3", "Phim Hành Động", "Phim điện ảnh", "", "https://example.com/movie3.m3u8", ""));
+        return ContentFilter.filterList(raw);
+    }
+
+    public static List<Channel> getVodDrama() {
+        List<Channel> raw = new ArrayList<>();
+        raw.add(new Channel("vod_drama_1", "Phim VFC Giờ Vàng", "Phim truyện", "", "https://example.com/drama1.m3u8", ""));
+        raw.add(new Channel("vod_drama_2", "Phim Bộ Châu Á", "Phim truyện", "", "https://example.com/drama2.m3u8", ""));
+        raw.add(new Channel("vod_drama_3", "Phim Gia Đình", "Phim truyện", "", "https://example.com/drama3.m3u8", ""));
+        return ContentFilter.filterList(raw);
+    }
+
+    public static List<Channel> getVodAnime() {
+        List<Channel> raw = new ArrayList<>();
+        raw.add(new Channel("vod_anime_1", "Anime Hành Động", "Phim anime", "", "https://example.com/anime1.m3u8", ""));
+        raw.add(new Channel("vod_anime_2", "Anime Phiêu Lưu", "Phim anime", "", "https://example.com/anime2.m3u8", ""));
+        raw.add(new Channel("vod_anime_3", "Anime Thiếu Nhi", "Phim anime", "", "https://example.com/anime3.m3u8", ""));
+        return ContentFilter.filterList(raw);
+    }
+
     public static List<Channel> getEntertainmentItems() {
         List<Channel> raw = new ArrayList<>();
         raw.add(new Channel(
@@ -84,6 +128,8 @@ public final class SampleCatalog {
         all.addAll(getVtvChannels());
         all.addAll(getLocalChannels());
         all.addAll(getInternationalChannels());
+        all.addAll(getVtvPrimeChannels());
+        all.addAll(getVtvCabChannels());
         return all;
     }
 

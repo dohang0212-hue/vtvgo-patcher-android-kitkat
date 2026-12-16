@@ -63,6 +63,15 @@ public final class M3uParser {
 
     private static String detectCategory(String name, String group) {
         String combined = (name + " " + group).toLowerCase(Locale.ROOT);
+        if (combined.contains("vtvcab") || combined.contains("on sports")
+                || combined.contains("on football") || combined.contains("on cine")
+                || combined.contains("on movies") || combined.contains("on kids")
+                || combined.contains("bi bi") || combined.contains("bibi")) {
+            return "VTVcab";
+        }
+        if (combined.contains("vtv prime") || combined.contains("prime")) {
+            return "VTV Prime";
+        }
         if (combined.contains("vtv") || combined.contains("vietnam today")) {
             return "Kênh VTV";
         }
