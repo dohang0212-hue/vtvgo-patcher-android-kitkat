@@ -1,85 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_dark"
-    android:orientation="horizontal">
+    android:background="@drawable/bg_main_gradient"
+    android:fillViewport="true">
 
-    <!-- Left Navigation Sidebar -->
     <LinearLayout
-        android:layout_width="210dp"
-        android:layout_height="match_parent"
-        android:background="@color/bg_sidebar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="32dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="32dp"
+        android:paddingBottom="24dp">
 
-        <ImageView
-            android:id="@+id/ivAppLogo"
-            android:layout_width="140dp"
-            android:layout_height="48dp"
-            android:layout_marginBottom="20dp"
-            android:contentDescription="@string/app_name"
-            android:scaleType="fitStart"
-            android:src="@drawable/vtvgo_logo" />
-
+        <!-- Top Pill Navigation Bar (No Premium, No Health, No Finance) -->
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvSidebar"
+            android:id="@+id/rvTopPills"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:nextFocusRight="@+id/rvContent" />
-    </LinearLayout>
+            android:layout_height="46dp"
+            android:layout_marginBottom="16dp"
+            android:nextFocusDown="@+id/heroCard" />
 
-    <!-- Main Content Area -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <!-- Hero Preview Banner -->
+        <!-- Center Hero Banner -->
         <LinearLayout
+            android:id="@+id/heroCard"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            android:background="@color/bg_card"
-            android:orientation="vertical"
-            android:padding="18dp">
+            android:layout_height="156dp"
+            android:layout_marginStart="48dp"
+            android:layout_marginEnd="48dp"
+            android:layout_marginBottom="18dp"
+            android:background="@drawable/bg_hero_card"
+            android:focusable="true"
+            android:focusableInTouchMode="false"
+            android:gravity="center_vertical"
+            android:nextFocusUp="@+id/rvTopPills"
+            android:nextFocusDown="@+id/rvChannels"
+            android:orientation="horizontal"
+            android:padding="22dp">
 
-            <TextView
-                android:id="@+id/tvHeroTitle"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="VTV1 HD"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvHeroSubtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Truyền hình trực tiếp • Không quảng cáo"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+                <TextView
+                    android:id="@+id/tvHeroBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TRỰC TIẾP • VTVGO TV"
+                    android:textColor="#FF6B6B"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvHeroTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="VTV1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvHeroSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Nhấn OK để xem ngay • Không quảng cáo"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="110dp"
+                android:layout_height="46dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/vtvgo_logo" />
         </LinearLayout>
 
+        <!-- Kênh truyền hình -->
         <TextView
-            android:id="@+id/tvSectionTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="Trang chủ"
+            android:layout_marginBottom="10dp"
+            android:text="Kênh truyền hình"
             android:textColor="@color/text_primary"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvContent"
+            android:id="@+id/rvChannels"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:nextFocusLeft="@+id/rvSidebar" />
+            android:layout_height="76dp"
+            android:layout_marginBottom="18dp"
+            android:nextFocusUp="@+id/heroCard"
+            android:nextFocusDown="@+id/rvVod" />
+
+        <!-- Chuỗi nội dung VTVgo (Clean, No Health / No Ads) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="CHUỖI NỘI DUNG VTVGO"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvVod"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:nextFocusUp="@+id/rvChannels" />
+
     </LinearLayout>
-</LinearLayout>
+</ScrollView>

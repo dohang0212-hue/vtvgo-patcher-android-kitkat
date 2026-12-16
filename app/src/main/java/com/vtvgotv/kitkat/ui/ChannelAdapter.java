@@ -47,11 +47,11 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
         if (channel.logoUrl != null && !channel.logoUrl.isEmpty()) {
             Glide.with(holder.itemView.getContext())
                     .load(channel.logoUrl)
-                    .override(320, 180)
-                    .placeholder(R.drawable.ic_tv_placeholder)
+                    .override(200, 90)
+                    .placeholder(R.drawable.vtvgo_logo)
                     .into(holder.ivLogo);
         } else {
-            holder.ivLogo.setImageResource(R.drawable.ic_tv_placeholder);
+            holder.ivLogo.setImageResource(R.drawable.vtvgo_logo);
         }
 
         holder.itemView.setOnClickListener(v -> {
@@ -62,11 +62,9 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
         });
 
         holder.itemView.setOnFocusChangeListener((v, hasFocus) -> {
-            if (hasFocus) {
-                v.animate().scaleX(1.05f).scaleY(1.05f).setDuration(120).start();
+            v.animate().scaleX(hasFocus ? 1.06f : 1.0f).scaleY(hasFocus ? 1.06f : 1.0f).setDuration(120).start();
+            if (hasFocus && listener != null) {
                 listener.onChannelFocused(channel);
-            } else {
-                v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(120).start();
             }
         });
     }

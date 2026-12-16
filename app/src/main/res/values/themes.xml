@@ -1,8 +1,8 @@
 <resources>
     <style name="Theme.VTVgoTV" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:windowBackground">@color/bg_deep</item>
         <item name="colorPrimary">@color/vtv_red</item>
-        <item name="colorAccent">@color/focus_stroke</item>
+        <item name="colorAccent">@color/text_primary</item>
     </style>
 
     <style name="Theme.VTVgoTV.Fullscreen" parent="Theme.VTVgoTV">
