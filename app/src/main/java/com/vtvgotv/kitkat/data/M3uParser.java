@@ -10,16 +10,18 @@ import java.util.regex.Pattern;
 
 public final class M3uParser {
     private static final Pattern LOGO_PATTERN = Pattern.compile("tvg-logo=\"([^\"]*)\"");
+    private static final Pattern GROUP_PATTERN = Pattern.compile("group-title=\"([^\"]*)\"");
 
     private M3uParser() {}
 
-    public static List<Channel> parseVtvAndVietnamToday(String m3uContent) {
+    public static List<Channel> parseAllCleanChannels(String m3uContent) {
         List<Channel> list = new ArrayList<>();
         if (m3uContent == null || m3uContent.isEmpty()) return list;
 
         String[] lines = m3uContent.split("\\r?\\n");
         String currentName = null;
         String currentLogo = "";
+        String currentGroup = "";
 
         for (String rawLine : lines) {
             String line = rawLine.trim();
@@ -29,18 +31,25 @@ public final class M3uParser {
                 int commaIdx = line.lastIndexOf(',');
                 currentName = (commaIdx >= 0 && commaIdx + 1 < line.length())
                         ? line.substring(commaIdx + 1).trim()
-                        : "Kênh VTV";
+                        : "Kênh TV";
                 currentName = cleanChannelName(currentName);
 
-                Matcher m = LOGO_PATTERN.matcher(line);
-                currentLogo = m.find() ? m.group(1) : "";
+                Matcher mLogo = LOGO_PATTERN.matcher(line);
+                currentLogo = mLogo.find() ? mLogo.group(1) : "";
+
+                Matcher mGroup = GROUP_PATTERN.matcher(line);
+                currentGroup = mGroup.find() ? mGroup.group(1) : "";
             } else if (!line.startsWith("#") && (line.startsWith("http://") || line.startsWith("https://"))) {
-                if (currentName != null && isWantedChannel(currentName) && ContentFilter.isAllowed(currentName)) {
+                if (currentName != null
+                        && ContentFilter.isAllowed(currentName)
+                        && ContentFilter.isAllowed(currentGroup)) {
+                    String cat = detectCategory(currentName, currentGroup);
                     String id = currentName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
-                    list.add(new Channel(id, currentName, "Truyền hình", "", line, currentLogo));
+                    list.add(new Channel(id, currentName, cat, "", line, currentLogo));
                 }
                 currentName = null;
                 currentLogo = "";
+                currentGroup = "";
             }
         }
         return list;
@@ -52,8 +61,21 @@ public final class M3uParser {
                    .trim();
     }
 
-    private static boolean isWantedChannel(String name) {
-        String lower = name.toLowerCase(Locale.ROOT);
-        return lower.contains("vtv") || lower.contains("vietnam today");
+    private static String detectCategory(String name, String group) {
+        String combined = (name + " " + group).toLowerCase(Locale.ROOT);
+        if (combined.contains("vtv") || combined.contains("vietnam today")) {
+            return "Kênh VTV";
+        }
+        if (combined.contains("quoc te") || combined.contains("international")
+                || combined.contains("cnn") || combined.contains("bbc")
+                || combined.contains("nhk") || combined.contains("dw")
+                || combined.contains("france") || combined.contains("kbs")
+                || combined.contains("arirang") || combined.contains("bloomberg")
+                || combined.contains("cnbc") || combined.contains("discovery")
+                || combined.contains("nat geo") || combined.contains("cartoon")
+                || combined.contains("hbo") || combined.contains("cinemax")) {
+            return "Quốc tế";
+        }
+        return "Địa phương & Thiết yếu";
     }
 }

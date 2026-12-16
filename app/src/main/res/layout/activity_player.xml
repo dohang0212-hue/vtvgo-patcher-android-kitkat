@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Bottom & Top OSD Overlay (Screenshot 1) -->
+    <!-- OSD Overlay -->
     <RelativeLayout
         android:id="@+id/osdOverlay"
         android:layout_width="match_parent"
@@ -18,7 +18,6 @@
         android:padding="28dp"
         android:visibility="gone">
 
-        <!-- Top Left Channel Logo + Name -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -42,7 +41,6 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Bottom Controls -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -151,14 +149,14 @@
         </LinearLayout>
     </RelativeLayout>
 
-    <!-- Channel Picker Overlay (Screenshot 2: Kênh VTV 3-column grid + Chuỗi nội dung VTVgo 2-column grid) -->
+    <!-- 3-Column Channel Picker Overlay -->
     <LinearLayout
         android:id="@+id/channelPickerOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#E8060814"
+        android:background="#EA060814"
         android:orientation="vertical"
-        android:padding="28dp"
+        android:padding="24dp"
         android:visibility="gone">
 
         <LinearLayout
@@ -171,17 +169,17 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1.35"
+                android:layout_weight="1.15"
                 android:orientation="vertical"
-                android:paddingEnd="18dp">
+                android:paddingEnd="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="10dp"
                     android:text="Kênh VTV"
                     android:textColor="#FFFFFF"
-                    android:textSize="18sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -195,32 +193,57 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_weight="0.9"
                 android:orientation="vertical"
-                android:paddingStart="12dp">
+                android:paddingStart="6dp"
+                android:paddingEnd="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="10dp"
                     android:text="Chuỗi nội dung VTVgo"
                     android:textColor="#FFFFFF"
-                    android:textSize="18sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvPickerVod"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:nextFocusLeft="@+id/rvPickerChannels" />
+                    android:nextFocusLeft="@+id/rvPickerChannels"
+                    android:nextFocusRight="@+id/rvPickerLocalIntl" />
+            </LinearLayout>
+
+            <!-- Column 3: Thiết yếu, Địa phương & Quốc tế -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="6dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:text="Địa phương &amp; Quốc tế"
+                    android:textColor="#FFFFFF"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvPickerLocalIntl"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:nextFocusLeft="@+id/rvPickerVod" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Bottom Info in Picker -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:orientation="vertical">
 
             <TextView

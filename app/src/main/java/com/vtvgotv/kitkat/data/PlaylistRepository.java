@@ -30,7 +30,7 @@ public final class PlaylistRepository {
             }
             final List<Channel> result = (parsed != null && !parsed.isEmpty())
                     ? parsed
-                    : SampleCatalog.getChannels();
+                    : SampleCatalog.getAllFallbackChannels();
             mainHandler.post(() -> callback.onLoaded(result));
         }).start();
     }
@@ -44,7 +44,7 @@ public final class PlaylistRepository {
             try (Response response = NetworkClient.getInstance().getClient().newCall(request).execute()) {
                 if (response.isSuccessful() && response.body() != null) {
                     String body = response.body().string();
-                    return M3uParser.parseVtvAndVietnamToday(body);
+                    return M3uParser.parseAllCleanChannels(body);
                 }
             }
         } catch (Exception ignored) {

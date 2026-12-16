@@ -20,9 +20,16 @@ public class MainActivity extends AppCompatActivity {
 
     private TextView tvHeroTitle;
     private TextView tvHeroSubtitle;
-    private ChannelAdapter channelAdapter;
+    private ChannelAdapter vtvAdapter;
+    private ChannelAdapter localAdapter;
+    private ChannelAdapter intlAdapter;
+    private ChannelAdapter entertainmentAdapter;
     private VodAdapter vodAdapter;
-    private ArrayList<Channel> liveChannels = new ArrayList<>();
+
+    private ArrayList<Channel> vtvChannels = new ArrayList<>();
+    private ArrayList<Channel> localChannels = new ArrayList<>();
+    private ArrayList<Channel> intlChannels = new ArrayList<>();
+    private ArrayList<Channel> entertainmentItems = new ArrayList<>();
     private ArrayList<Channel> vodSeries = new ArrayList<>();
 
     @Override
@@ -36,27 +43,24 @@ public class MainActivity extends AppCompatActivity {
 
         RecyclerView rvTopPills = findViewById(R.id.rvTopPills);
         rvTopPills.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        List<String> pills = Arrays.asList("Tổng hợp", "Tin tức", "Giải trí", "Thể thao", "Giáo dục");
+        List<String> pills = Arrays.asList("Tổng hợp", "VTV", "Địa phương", "Quốc tế", "Giải trí");
         rvTopPills.setAdapter(new TopPillAdapter(pills, (pos, title) -> {
             tvHeroTitle.setText(title);
             tvHeroSubtitle.setText("Nội dung chọn lọc • Không quảng cáo");
+            if (pos == 4) {
+                findViewById(R.id.rvEntertainment).requestFocus();
+            }
         }));
 
-        RecyclerView rvChannels = findViewById(R.id.rvChannels);
-        rvChannels.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        channelAdapter = new ChannelAdapter(new ChannelAdapter.OnChannelActionListener() {
-            @Override
-            public void onChannelClicked(Channel channel, int position) {
-                openPlayer(liveChannels, position);
-            }
+        vtvAdapter = createChannelAdapter(() -> vtvChannels);
+        localAdapter = createChannelAdapter(() -> localChannels);
+        intlAdapter = createChannelAdapter(() -> intlChannels);
+        entertainmentAdapter = createChannelAdapter(() -> entertainmentItems);
 
-            @Override
-            public void onChannelFocused(Channel channel) {
-                tvHeroTitle.setText(channel.name);
-                tvHeroSubtitle.setText("Trực tiếp • Nhấn OK để phát");
-            }
-        });
-        rvChannels.setAdapter(channelAdapter);
+        setupHorizontalRow(R.id.rvChannels, vtvAdapter);
+        setupHorizontalRow(R.id.rvLocalChannels, localAdapter);
+        setupHorizontalRow(R.id.rvIntlChannels, intlAdapter);
+        setupHorizontalRow(R.id.rvEntertainment, entertainmentAdapter);
 
         RecyclerView rvVod = findViewById(R.id.rvVod);
         rvVod.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
@@ -64,21 +68,71 @@ public class MainActivity extends AppCompatActivity {
         rvVod.setAdapter(vodAdapter);
 
         heroCard.setOnClickListener(v -> {
-            if (!liveChannels.isEmpty()) {
-                openPlayer(liveChannels, 0);
+            if (!vtvChannels.isEmpty()) {
+                openPlayer(vtvChannels, 0);
             }
         });
 
-        liveChannels = new ArrayList<>(SampleCatalog.getChannels());
+        vtvChannels = new ArrayList<>(SampleCatalog.getVtvChannels());
+        localChannels = new ArrayList<>(SampleCatalog.getLocalChannels());
+        intlChannels = new ArrayList<>(SampleCatalog.getInternationalChannels());
+        entertainmentItems = new ArrayList<>(SampleCatalog.getEntertainmentItems());
         vodSeries = new ArrayList<>(SampleCatalog.getVodSeries());
-        channelAdapter.setChannels(liveChannels);
-        vodAdapter.setItems(vodSeries);
-        rvChannels.requestFocus();
+        refreshAdapters();
 
-        PlaylistRepository.loadChannelsAsync(channels -> {
-            liveChannels = new ArrayList<>(channels);
-            channelAdapter.setChannels(liveChannels);
+        findViewById(R.id.rvChannels).requestFocus();
+
+        PlaylistRepository.loadChannelsAsync(allChannels -> {
+            ArrayList<Channel> vtv = new ArrayList<>();
+            ArrayList<Channel> local = new ArrayList<>();
+            ArrayList<Channel> intl = new ArrayList<>();
+            for (Channel c : allChannels) {
+                if ("Kênh VTV".equals(c.category)) {
+                    vtv.add(c);
+                } else if ("Quốc tế".equals(c.category)) {
+                    intl.add(c);
+                } else {
+                    local.add(c);
+                }
+            }
+            if (!vtv.isEmpty()) vtvChannels = vtv;
+            if (!local.isEmpty()) localChannels = local;
+            if (!intl.isEmpty()) intlChannels = intl;
+            refreshAdapters();
         });
+    }
+
+    private interface ListProvider {
+        ArrayList<Channel> get();
+    }
+
+    private ChannelAdapter createChannelAdapter(ListProvider provider) {
+        return new ChannelAdapter(new ChannelAdapter.OnChannelActionListener() {
+            @Override
+            public void onChannelClicked(Channel channel, int position) {
+                openPlayer(provider.get(), position);
+            }
+
+            @Override
+            public void onChannelFocused(Channel channel) {
+                tvHeroTitle.setText(channel.name);
+                tvHeroSubtitle.setText(channel.category + " • Nhấn OK để phát");
+            }
+        });
+    }
+
+    private void setupHorizontalRow(int viewId, ChannelAdapter adapter) {
+        RecyclerView rv = findViewById(viewId);
+        rv.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        rv.setAdapter(adapter);
+    }
+
+    private void refreshAdapters() {
+        vtvAdapter.setChannels(vtvChannels);
+        localAdapter.setChannels(localChannels);
+        intlAdapter.setChannels(intlChannels);
+        entertainmentAdapter.setChannels(entertainmentItems);
+        vodAdapter.setItems(vodSeries);
     }
 
     private void openPlayer(ArrayList<Channel> list, int position) {

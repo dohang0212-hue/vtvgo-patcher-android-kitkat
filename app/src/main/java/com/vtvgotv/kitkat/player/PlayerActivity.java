@@ -101,6 +101,26 @@ public class PlayerActivity extends AppCompatActivity {
         });
         pickerVodAdapter.setChannels(SampleCatalog.getVodSeries());
         rvPickerVod.setAdapter(pickerVodAdapter);
+
+        RecyclerView rvPickerLocalIntl = findViewById(R.id.rvPickerLocalIntl);
+        rvPickerLocalIntl.setLayoutManager(new GridLayoutManager(this, 2));
+        ArrayList<Channel> localAndIntl = new ArrayList<>();
+        localAndIntl.addAll(SampleCatalog.getLocalChannels());
+        localAndIntl.addAll(SampleCatalog.getInternationalChannels());
+        ChannelAdapter pickerLocalIntlAdapter = new ChannelAdapter(new ChannelAdapter.OnChannelActionListener() {
+            @Override
+            public void onChannelClicked(Channel channel, int position) {
+                channelPickerOverlay.setVisibility(View.GONE);
+                playUrl(channel.name, channel.streamUrl);
+            }
+
+            @Override
+            public void onChannelFocused(Channel channel) {
+                tvPickerChannelName.setText(channel.category + " • " + channel.name);
+            }
+        });
+        pickerLocalIntlAdapter.setChannels(localAndIntl);
+        rvPickerLocalIntl.setAdapter(pickerLocalIntlAdapter);
     }
 
     private void setupOsdButtons() {
