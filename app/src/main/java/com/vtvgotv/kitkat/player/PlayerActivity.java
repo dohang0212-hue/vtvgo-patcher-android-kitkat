@@ -63,7 +63,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         Channel ch = channels.get(currentIndex);
         tvOsdChannel.setText(ch.name);
-        tvOsdProgram.setText(ch.currentProgram + " (Nhấn Lên/Xuống để đổi kênh)");
+        tvOsdProgram.setText("Nhấn Lên/Xuống để chuyển kênh");
         showOsdTemporarily();
 
         NetworkClient.getInstance();

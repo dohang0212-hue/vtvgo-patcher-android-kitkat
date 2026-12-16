@@ -43,7 +43,6 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Channel channel = channels.get(position);
         holder.tvName.setText(channel.name);
-        holder.tvProgram.setText(channel.currentProgram);
 
         if (channel.logoUrl != null && !channel.logoUrl.isEmpty()) {
             Glide.with(holder.itemView.getContext())
@@ -80,13 +79,11 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView ivLogo;
         final TextView tvName;
-        final TextView tvProgram;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             ivLogo = itemView.findViewById(R.id.ivChannelLogo);
             tvName = itemView.findViewById(R.id.tvChannelName);
-            tvProgram = itemView.findViewById(R.id.tvChannelProgram);
         }
     }
 }
