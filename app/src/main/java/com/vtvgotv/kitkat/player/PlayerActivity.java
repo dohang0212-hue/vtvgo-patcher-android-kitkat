@@ -7,12 +7,12 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
-import com.google.android.exoplayer2.ext.okhttp.OkHttpDataSource;
+import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
+import com.vtvgotv.kitkat.network.NetworkClient;
 import com.google.android.exoplayer2.source.hls.HlsMediaSource;
 import com.google.android.exoplayer2.ui.StyledPlayerView;
 import com.vtvgotv.kitkat.R;
 import com.vtvgotv.kitkat.model.Channel;
-import com.vtvgotv.kitkat.network.NetworkClient;
 import java.util.ArrayList;
 
 public class PlayerActivity extends AppCompatActivity {
@@ -66,8 +66,10 @@ public class PlayerActivity extends AppCompatActivity {
         tvOsdProgram.setText(ch.currentProgram + " (Nhấn Lên/Xuống để đổi kênh)");
         showOsdTemporarily();
 
-        OkHttpDataSource.Factory dataSourceFactory =
-                new OkHttpDataSource.Factory(NetworkClient.getInstance().getClient());
+        NetworkClient.getInstance();
+        DefaultHttpDataSource.Factory dataSourceFactory =
+                new DefaultHttpDataSource.Factory()
+                        .setAllowCrossProtocolRedirects(true);
 
         HlsMediaSource hlsMediaSource = new HlsMediaSource.Factory(dataSourceFactory)
                 .createMediaSource(MediaItem.fromUri(ch.streamUrl));
@@ -75,6 +77,7 @@ public class PlayerActivity extends AppCompatActivity {
         player.setMediaSource(hlsMediaSource);
         player.prepare();
         player.setPlayWhenReady(true);
+    }
     }
 
     private void showOsdTemporarily() {
