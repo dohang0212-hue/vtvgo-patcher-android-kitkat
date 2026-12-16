@@ -2,10 +2,13 @@ package com.vtvgotv.kitkat.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
-import android.widget.TextView;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 import com.vtvgotv.kitkat.R;
 import com.vtvgotv.kitkat.data.PlaylistRepository;
@@ -19,8 +22,11 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity {
 
     private View loadingOverlay;
-    private TextView tvHeroTitle;
-    private TextView tvHeroSubtitle;
+    private RecyclerView rvHeroCarousel;
+    private LinearLayoutManager heroLayoutManager;
+    private View[] dots;
+    private int currentBannerPos = 0;
+    private final Handler autoSlideHandler = new Handler(Looper.getMainLooper());
 
     private ChannelAdapter vtvAdapter;
     private ChannelAdapter localAdapter;
@@ -42,23 +48,32 @@ public class MainActivity extends AppCompatActivity {
     private ArrayList<Channel> vodAnime = new ArrayList<>();
     private ArrayList<Channel> entertainmentItems = new ArrayList<>();
 
+    private final Runnable autoSlideRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (rvHeroCarousel != null && !rvHeroCarousel.hasFocus()) {
+                currentBannerPos = (currentBannerPos + 1) % 3;
+                rvHeroCarousel.smoothScrollToPosition(currentBannerPos);
+                updateDots(currentBannerPos);
+            }
+            autoSlideHandler.postDelayed(this, 4500);
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
         loadingOverlay = findViewById(R.id.loadingOverlay);
-        tvHeroTitle = findViewById(R.id.tvHeroTitle);
-        tvHeroSubtitle = findViewById(R.id.tvHeroSubtitle);
-        View heroCard = findViewById(R.id.heroCard);
+        setupHeroCarousel();
 
         RecyclerView rvTopPills = findViewById(R.id.rvTopPills);
         rvTopPills.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         List<String> pills = Arrays.asList("Trang chủ", "Truyền hình", "VTV Prime", "VTVcab", "VOD", "Giải trí");
         rvTopPills.setAdapter(new TopPillAdapter(pills, (pos, title) -> {
-            tvHeroTitle.setText(title);
-            tvHeroSubtitle.setText("Nội dung chọn lọc • Không quảng cáo");
-            if (pos == 2) findViewById(R.id.rvVtvPrime).requestFocus();
+            if (pos == 1) findViewById(R.id.rvChannels).requestFocus();
+            else if (pos == 2) findViewById(R.id.rvVtvPrime).requestFocus();
             else if (pos == 3) findViewById(R.id.rvVtvCab).requestFocus();
             else if (pos == 4) findViewById(R.id.rvVodMovies).requestFocus();
             else if (pos == 5) findViewById(R.id.rvEntertainment).requestFocus();
@@ -84,12 +99,6 @@ public class MainActivity extends AppCompatActivity {
         setupHorizontalRow(R.id.rvVodAnime, vodAnimeAdapter);
         setupHorizontalRow(R.id.rvEntertainment, entertainmentAdapter);
 
-        heroCard.setOnClickListener(v -> {
-            if (!vtvChannels.isEmpty()) {
-                openPlayer(vtvChannels, 0);
-            }
-        });
-
         vtvChannels = new ArrayList<>(SampleCatalog.getVtvChannels());
         localChannels = new ArrayList<>(SampleCatalog.getLocalChannels());
         intlChannels = new ArrayList<>(SampleCatalog.getInternationalChannels());
@@ -101,7 +110,8 @@ public class MainActivity extends AppCompatActivity {
         entertainmentItems = new ArrayList<>(SampleCatalog.getEntertainmentItems());
         refreshAdapters();
 
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::hideLoading, 1500);
+        autoSlideHandler.postDelayed(this::hideLoading, 1500);
+        autoSlideHandler.postDelayed(autoSlideRunnable, 4500);
 
         PlaylistRepository.loadChannelsAsync(allChannels -> {
             ArrayList<Channel> vtv = new ArrayList<>();
@@ -126,6 +136,65 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void setupHeroCarousel() {
+        rvHeroCarousel = findViewById(R.id.rvHeroCarousel);
+        dots = new View[]{findViewById(R.id.dot0), findViewById(R.id.dot1), findViewById(R.id.dot2)};
+        heroLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+        rvHeroCarousel.setLayoutManager(heroLayoutManager);
+        new PagerSnapHelper().attachToRecyclerView(rvHeroCarousel);
+
+        List<Integer> banners = Arrays.asList(
+                R.drawable.hero_banner_1,
+                R.drawable.hero_banner_2,
+                R.drawable.hero_banner_3
+        );
+        rvHeroCarousel.setAdapter(new HeroBannerAdapter(banners, pos -> {
+            if (pos == 2 && !cabChannels.isEmpty()) {
+                openPlayer(cabChannels, 0);
+            } else if (!vtvChannels.isEmpty()) {
+                openPlayer(vtvChannels, 0);
+            }
+        }));
+
+        rvHeroCarousel.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    int pos = heroLayoutManager.findFirstCompletelyVisibleItemPosition();
+                    if (pos == RecyclerView.NO_POSITION) {
+                        pos = heroLayoutManager.findFirstVisibleItemPosition();
+                    }
+                    if (pos >= 0 && pos < 3) {
+                        currentBannerPos = pos;
+                        updateDots(pos);
+                    }
+                }
+            }
+        });
+    }
+
+    private void updateDots(int active) {
+        if (dots == null) return;
+        for (int i = 0; i < dots.length; i++) {
+            dots[i].setBackgroundColor(i == active ? 0xFFFFFFFF : 0x55FFFFFF);
+        }
+    }
+
+    private void hideLoading() {
+        if (loadingOverlay != null && loadingOverlay.getVisibility() == View.VISIBLE) {
+            loadingOverlay.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+                loadingOverlay.setVisibility(View.GONE);
+                findViewById(R.id.rvChannels).requestFocus();
+            }).start();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        autoSlideHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
     private interface ListProvider {
         ArrayList<Channel> get();
     }
@@ -139,8 +208,6 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onChannelFocused(Channel channel) {
-                tvHeroTitle.setText(channel.name);
-                tvHeroSubtitle.setText(channel.category + " • Nhấn OK để phát");
             }
         });
     }
@@ -161,15 +228,6 @@ public class MainActivity extends AppCompatActivity {
         vodDramaAdapter.setChannels(vodDrama);
         vodAnimeAdapter.setChannels(vodAnime);
         entertainmentAdapter.setChannels(entertainmentItems);
-    }
-
-    private void hideLoading() {
-        if (loadingOverlay != null && loadingOverlay.getVisibility() == View.VISIBLE) {
-            loadingOverlay.animate().alpha(0f).setDuration(220).withEndAction(() -> {
-                loadingOverlay.setVisibility(View.GONE);
-                findViewById(R.id.rvChannels).requestFocus();
-            }).start();
-        }
     }
 
     private void openPlayer(ArrayList<Channel> list, int position) {
