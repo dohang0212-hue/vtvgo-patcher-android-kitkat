@@ -18,6 +18,7 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
+    private View loadingOverlay;
     private TextView tvHeroTitle;
     private TextView tvHeroSubtitle;
 
@@ -46,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        loadingOverlay = findViewById(R.id.loadingOverlay);
         tvHeroTitle = findViewById(R.id.tvHeroTitle);
         tvHeroSubtitle = findViewById(R.id.tvHeroSubtitle);
         View heroCard = findViewById(R.id.heroCard);
@@ -99,7 +101,7 @@ public class MainActivity extends AppCompatActivity {
         entertainmentItems = new ArrayList<>(SampleCatalog.getEntertainmentItems());
         refreshAdapters();
 
-        findViewById(R.id.rvChannels).requestFocus();
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::hideLoading, 1500);
 
         PlaylistRepository.loadChannelsAsync(allChannels -> {
             ArrayList<Channel> vtv = new ArrayList<>();
@@ -120,6 +122,7 @@ public class MainActivity extends AppCompatActivity {
             if (!prime.isEmpty()) primeChannels = prime;
             if (!cab.isEmpty()) cabChannels = cab;
             refreshAdapters();
+            hideLoading();
         });
     }
 
@@ -158,6 +161,15 @@ public class MainActivity extends AppCompatActivity {
         vodDramaAdapter.setChannels(vodDrama);
         vodAnimeAdapter.setChannels(vodAnime);
         entertainmentAdapter.setChannels(entertainmentItems);
+    }
+
+    private void hideLoading() {
+        if (loadingOverlay != null && loadingOverlay.getVisibility() == View.VISIBLE) {
+            loadingOverlay.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+                loadingOverlay.setVisibility(View.GONE);
+                findViewById(R.id.rvChannels).requestFocus();
+            }).start();
+        }
     }
 
     private void openPlayer(ArrayList<Channel> list, int position) {

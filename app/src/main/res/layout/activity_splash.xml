@@ -11,36 +11,25 @@
         android:gravity="center"
         android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="160dp"
-                android:layout_height="64dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/vtvgo_logo" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="go"
-                android:textColor="#FFFFFF"
-                android:textSize="44sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <ImageView
+            android:layout_width="190dp"
+            android:layout_height="88dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/vtvgo_logo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:letterSpacing="0.06"
             android:text="NỀN TẢNG TRUYỀN HÌNH SỐ QUỐC GIA"
             android:textColor="#E2E8F0"
             android:textSize="14sp" />
+
+        <com.vtvgotv.kitkat.ui.GridLoadingView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginTop="28dp" />
     </LinearLayout>
 
     <LinearLayout
@@ -60,9 +49,9 @@
             android:textSize="13sp" />
 
         <ImageView
-            android:layout_width="48dp"
-            android:layout_height="20dp"
+            android:layout_width="54dp"
+            android:layout_height="24dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/vtvgo_logo" />
+            android:src="@drawable/vtv_brand_logo" />
     </LinearLayout>
 </RelativeLayout>

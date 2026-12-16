@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layoutDirection="ltr"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_main_gradient">
+
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/mainScroll"
     android:layout_width="match_parent"
@@ -232,3 +238,26 @@
 
     </LinearLayout>
 </ScrollView>
+
+
+    <!-- Loading Overlay matching video 00:13 -->
+    <RelativeLayout
+        android:id="@+id/loadingOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#060814"
+        android:padding="28dp"
+        android:visibility="visible">
+
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="40dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/vtvgo_logo" />
+
+        <com.vtvgotv.kitkat.ui.GridLoadingView
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_centerInParent="true" />
+    </RelativeLayout>
+</FrameLayout>
