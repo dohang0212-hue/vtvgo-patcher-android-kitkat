@@ -34,7 +34,7 @@ public final class SampleCatalog {
         raw.add(new Channel("vtv1_ess", "VTV1", "Kênh thiết yếu", "", "https://example.com/vtv1.m3u8", ""));
         raw.add(new Channel("antv", "ANTV", "Kênh thiết yếu", "", "https://example.com/antv.m3u8", ""));
         raw.add(new Channel("qpvn", "QPVN", "Kênh thiết yếu", "", "https://example.com/qpvn.m3u8", ""));
-        return ContentFilter.filterChannels(raw);
+        return ContentFilter.filterList(raw);
     }
 
     public static List<Channel> getLocalChannels() {
