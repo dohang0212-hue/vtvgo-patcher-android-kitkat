@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SampleCatalog {
-    public static final String DEFAULT_M3U_URL = "https://tinyurl.com/vmt47";
+    public static final String DEFAULT_M3U_URL = "https://tinyurl.com/SmolTeleLite";
     public static final String PROXY_PREFIX = "https://lite-m3u-proxy.nguyentuanhihihi.workers.dev/fetch?url=";
 
     private SampleCatalog() {}
