@@ -1,5 +1,6 @@
 package com.vtvgotv.kitkat.ui;
 
+import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -48,17 +49,26 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Channel channel = channels.get(position);
+        Context ctx = holder.itemView.getContext();
+        boolean reduceMotion = ctx.getSharedPreferences("vtvgo_lite_prefs", Context.MODE_PRIVATE)
+                .getBoolean("reduce_motion", false);
+
         holder.tvName.setText(channel.name);
+        holder.ivLogo.animate().cancel();
 
         if (channel.logoUrl != null && !channel.logoUrl.isEmpty()) {
+            holder.logoLoading.setVisibility(View.VISIBLE);
             holder.ivLogo.setVisibility(View.VISIBLE);
+            holder.ivLogo.setAlpha(0f);
             holder.tvName.setVisibility(View.GONE);
-            Glide.with(holder.itemView.getContext())
+
+            Glide.with(ctx)
                     .load(channel.logoUrl)
                     .override(220, 100)
                     .listener(new RequestListener<Drawable>() {
                         @Override
                         public boolean onLoadFailed(@Nullable GlideException e, Object model, Target<Drawable> target, boolean isFirstResource) {
+                            holder.logoLoading.setVisibility(View.GONE);
                             holder.ivLogo.setVisibility(View.GONE);
                             holder.tvName.setVisibility(View.VISIBLE);
                             return false;
@@ -66,13 +76,20 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
 
                         @Override
                         public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target, DataSource dataSource, boolean isFirstResource) {
+                            holder.logoLoading.setVisibility(View.GONE);
                             holder.ivLogo.setVisibility(View.VISIBLE);
                             holder.tvName.setVisibility(View.GONE);
+                            if (reduceMotion) {
+                                holder.ivLogo.setAlpha(1f);
+                            } else {
+                                holder.ivLogo.animate().alpha(1f).setDuration(180).start();
+                            }
                             return false;
                         }
                     })
                     .into(holder.ivLogo);
         } else {
+            holder.logoLoading.setVisibility(View.GONE);
             holder.ivLogo.setVisibility(View.GONE);
             holder.tvName.setVisibility(View.VISIBLE);
         }
@@ -85,11 +102,22 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
         });
 
         holder.itemView.setOnFocusChangeListener((v, hasFocus) -> {
-            v.animate().scaleX(hasFocus ? 1.06f : 1.0f).scaleY(hasFocus ? 1.06f : 1.0f).setDuration(120).start();
+            if (reduceMotion) {
+                v.setScaleX(hasFocus ? 1.06f : 1.0f);
+                v.setScaleY(hasFocus ? 1.06f : 1.0f);
+            } else {
+                v.animate().scaleX(hasFocus ? 1.06f : 1.0f).scaleY(hasFocus ? 1.06f : 1.0f).setDuration(120).start();
+            }
             if (hasFocus && listener != null) {
                 listener.onChannelFocused(channel);
             }
         });
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull ViewHolder holder) {
+        super.onViewRecycled(holder);
+        Glide.with(holder.itemView.getContext()).clear(holder.ivLogo);
     }
 
     @Override
@@ -98,11 +126,13 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.ViewHold
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
+        final View logoLoading;
         final ImageView ivLogo;
         final TextView tvName;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
+            logoLoading = itemView.findViewById(R.id.logoLoading);
             ivLogo = itemView.findViewById(R.id.ivChannelLogo);
             tvName = itemView.findViewById(R.id.tvChannelName);
         }

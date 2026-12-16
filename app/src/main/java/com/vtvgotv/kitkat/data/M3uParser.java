@@ -69,20 +69,27 @@ public final class M3uParser {
                 || combined.contains("bi bi") || combined.contains("bibi")) {
             return "VTVcab";
         }
-        if (combined.contains("vtv prime") || combined.contains("prime")) {
-            return "VTV Prime";
-        }
         if (combined.contains("vtv") || combined.contains("vietnam today")) {
             return "Kênh VTV";
         }
-        if (combined.contains("quoc te") || combined.contains("international")
-                || combined.contains("cnn") || combined.contains("bbc")
-                || combined.contains("nhk") || combined.contains("dw")
-                || combined.contains("france") || combined.contains("kbs")
-                || combined.contains("arirang") || combined.contains("bloomberg")
-                || combined.contains("cnbc") || combined.contains("discovery")
-                || combined.contains("nat geo") || combined.contains("cartoon")
-                || combined.contains("hbo") || combined.contains("cinemax")) {
+        if (combined.contains("quốc tế") || combined.contains("quoc te")
+                || combined.contains("nước ngoài") || combined.contains("nuoc ngoai")
+                || combined.contains("international") || combined.contains("global")
+                || combined.contains("world") || combined.contains("cnn")
+                || combined.contains("bbc") || combined.contains("nhk")
+                || combined.contains("dw") || combined.contains("france")
+                || combined.contains("kbs") || combined.contains("arirang")
+                || combined.contains("bloomberg") || combined.contains("cnbc")
+                || combined.contains("discovery") || combined.contains("nat geo")
+                || combined.contains("national geographic") || combined.contains("cartoon")
+                || combined.contains("hbo") || combined.contains("cinemax")
+                || combined.contains("axn") || combined.contains("fox")
+                || combined.contains("tv5") || combined.contains("cna")
+                || combined.contains("euronews") || combined.contains("aljazeera")
+                || combined.contains("cgtn") || combined.contains("cctv")
+                || combined.contains("animax") || combined.contains("disney")
+                || combined.contains("nickelodeon") || combined.contains("mtv")
+                || combined.contains("espn") || combined.contains("bein")) {
             return "Quốc tế";
         }
         return "Địa phương & Thiết yếu";

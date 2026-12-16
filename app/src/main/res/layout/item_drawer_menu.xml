@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/tvDrawerItem"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="46dp"
     android:layout_marginBottom="4dp"
@@ -8,8 +7,22 @@
     android:focusable="true"
     android:focusableInTouchMode="false"
     android:gravity="center_vertical"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:textColor="#FFFFFF"
-    android:textSize="15sp"
-    android:textStyle="bold" />
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/ivDrawerIcon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="12dp"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/tvDrawerItem"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+</LinearLayout>

@@ -1,11 +1,16 @@
 package com.vtvgotv.kitkat.ui;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
+import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
+import android.content.SharedPreferences;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +22,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.integration.okhttp3.OkHttpUrlLoader;
 import com.bumptech.glide.load.model.GlideUrl;
 import com.vtvgotv.kitkat.R;
+import com.vtvgotv.kitkat.data.EpgRepository;
 import com.vtvgotv.kitkat.data.PlaylistRepository;
 import com.vtvgotv.kitkat.data.SampleCatalog;
 import com.vtvgotv.kitkat.model.Channel;
@@ -33,7 +39,11 @@ public class MainActivity extends AppCompatActivity {
     private View loadingOverlay;
     private View drawerOverlay;
     private View epgOverlay;
+    private View settingsOverlay;
+    private View aboutOverlay;
     private View exitOverlay;
+    private boolean autoSlideEnabled = true;
+    private boolean reduceMotionEnabled = false;
     private RecyclerView rvDrawerMenu;
     private RecyclerView rvEpgGrid;
     private RecyclerView rvHeroCarousel;
@@ -43,35 +53,34 @@ public class MainActivity extends AppCompatActivity {
     private final Handler autoSlideHandler = new Handler(Looper.getMainLooper());
 
     private ChannelAdapter vtvAdapter;
+    private ChannelAdapter essentialAdapter;
     private ChannelAdapter localAdapter;
     private ChannelAdapter intlAdapter;
-    private ChannelAdapter primeAdapter;
     private ChannelAdapter cabAdapter;
-    private ChannelAdapter vodMoviesAdapter;
-    private ChannelAdapter vodDramaAdapter;
-    private ChannelAdapter vodAnimeAdapter;
     private ChannelAdapter entertainmentAdapter;
     private EpgAdapter epgAdapter;
 
     private ArrayList<Channel> vtvChannels = new ArrayList<>();
+    private ArrayList<Channel> essentialChannels = new ArrayList<>();
     private ArrayList<Channel> localChannels = new ArrayList<>();
     private ArrayList<Channel> intlChannels = new ArrayList<>();
-    private ArrayList<Channel> primeChannels = new ArrayList<>();
     private ArrayList<Channel> cabChannels = new ArrayList<>();
-    private ArrayList<Channel> vodMovies = new ArrayList<>();
-    private ArrayList<Channel> vodDrama = new ArrayList<>();
-    private ArrayList<Channel> vodAnime = new ArrayList<>();
     private ArrayList<Channel> entertainmentItems = new ArrayList<>();
+    private ArrayList<Channel> epgChannels = new ArrayList<>();
 
     private final Runnable autoSlideRunnable = new Runnable() {
         @Override
         public void run() {
-            if (rvHeroCarousel != null && !rvHeroCarousel.hasFocus()) {
+            if (autoSlideEnabled && rvHeroCarousel != null && !rvHeroCarousel.hasFocus()) {
                 currentBannerPos = (currentBannerPos + 1) % 3;
-                rvHeroCarousel.smoothScrollToPosition(currentBannerPos);
+                if (reduceMotionEnabled) {
+                    rvHeroCarousel.scrollToPosition(currentBannerPos);
+                } else {
+                    rvHeroCarousel.smoothScrollToPosition(currentBannerPos);
+                }
                 updateDots(currentBannerPos);
             }
-            autoSlideHandler.postDelayed(this, 4500);
+            autoSlideHandler.postDelayed(this, 10000);
         }
     };
 
@@ -88,55 +97,53 @@ public class MainActivity extends AppCompatActivity {
         loadingOverlay = findViewById(R.id.loadingOverlay);
         drawerOverlay = findViewById(R.id.drawerOverlay);
         epgOverlay = findViewById(R.id.epgOverlay);
+        settingsOverlay = findViewById(R.id.settingsOverlay);
+        aboutOverlay = findViewById(R.id.aboutOverlay);
         exitOverlay = findViewById(R.id.exitOverlay);
+        SharedPreferences prefs = getSharedPreferences("vtvgo_lite_prefs", MODE_PRIVATE);
+        autoSlideEnabled = prefs.getBoolean("auto_slide", true);
+        reduceMotionEnabled = prefs.getBoolean("reduce_motion", false);
 
         setupHeroCarousel();
         setupDrawerAndOverlays();
 
         RecyclerView rvTopPills = findViewById(R.id.rvTopPills);
         rvTopPills.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        List<String> pills = Arrays.asList("Trang chủ", "Truyền hình", "VTV Prime", "VTVcab", "VOD", "Giải trí");
+        List<String> pills = Arrays.asList("Trang chủ", "Truyền hình", "Thiết yếu", "Địa phương", "Quốc tế", "VTVcab", "Giải trí", "Cài đặt");
         rvTopPills.setAdapter(new TopPillAdapter(pills, (pos, title) -> {
             if (pos == 1) findViewById(R.id.rvChannels).requestFocus();
-            else if (pos == 2) findViewById(R.id.rvVtvPrime).requestFocus();
-            else if (pos == 3) findViewById(R.id.rvVtvCab).requestFocus();
-            else if (pos == 4) findViewById(R.id.rvVodMovies).requestFocus();
-            else if (pos == 5) findViewById(R.id.rvEntertainment).requestFocus();
+            else if (pos == 2) findViewById(R.id.rvEssentialChannels).requestFocus();
+            else if (pos == 3) findViewById(R.id.rvLocalChannels).requestFocus();
+            else if (pos == 4) findViewById(R.id.rvIntlChannels).requestFocus();
+            else if (pos == 5) findViewById(R.id.rvVtvCab).requestFocus();
+            else if (pos == 6) findViewById(R.id.rvEntertainment).requestFocus();
+            else if (pos == 7) openSettings();
         }));
 
         vtvAdapter = createChannelAdapter(() -> vtvChannels);
+        essentialAdapter = createChannelAdapter(() -> essentialChannels);
         localAdapter = createChannelAdapter(() -> localChannels);
         intlAdapter = createChannelAdapter(() -> intlChannels);
-        primeAdapter = createChannelAdapter(() -> primeChannels);
         cabAdapter = createChannelAdapter(() -> cabChannels);
-        vodMoviesAdapter = createChannelAdapter(() -> vodMovies);
-        vodDramaAdapter = createChannelAdapter(() -> vodDrama);
-        vodAnimeAdapter = createChannelAdapter(() -> vodAnime);
         entertainmentAdapter = createChannelAdapter(() -> entertainmentItems);
 
         setupHorizontalRow(R.id.rvChannels, vtvAdapter);
+        setupHorizontalRow(R.id.rvEssentialChannels, essentialAdapter);
         setupHorizontalRow(R.id.rvLocalChannels, localAdapter);
         setupHorizontalRow(R.id.rvIntlChannels, intlAdapter);
-        setupHorizontalRow(R.id.rvVtvPrime, primeAdapter);
         setupHorizontalRow(R.id.rvVtvCab, cabAdapter);
-        setupHorizontalRow(R.id.rvVodMovies, vodMoviesAdapter);
-        setupHorizontalRow(R.id.rvVodDrama, vodDramaAdapter);
-        setupHorizontalRow(R.id.rvVodAnime, vodAnimeAdapter);
         setupHorizontalRow(R.id.rvEntertainment, entertainmentAdapter);
 
         vtvChannels = new ArrayList<>(SampleCatalog.getVtvChannels());
+        essentialChannels = new ArrayList<>(SampleCatalog.getEssentialChannels());
         localChannels = new ArrayList<>(SampleCatalog.getLocalChannels());
         intlChannels = new ArrayList<>(SampleCatalog.getInternationalChannels());
-        primeChannels = new ArrayList<>(SampleCatalog.getVtvPrimeChannels());
         cabChannels = new ArrayList<>(SampleCatalog.getVtvCabChannels());
-        vodMovies = new ArrayList<>(SampleCatalog.getVodMovies());
-        vodDrama = new ArrayList<>(SampleCatalog.getVodDrama());
-        vodAnime = new ArrayList<>(SampleCatalog.getVodAnime());
         entertainmentItems = new ArrayList<>(SampleCatalog.getEntertainmentItems());
         refreshAdapters();
 
         autoSlideHandler.postDelayed(this::hideLoading, 1500);
-        autoSlideHandler.postDelayed(autoSlideRunnable, 4500);
+        autoSlideHandler.postDelayed(autoSlideRunnable, 10000);
 
         PlaylistRepository.loadChannelsAsync((allChannels, fromNetwork) -> {
             if (!fromNetwork) {
@@ -145,21 +152,33 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "Đã tải " + allChannels.size() + " kênh từ M3U", Toast.LENGTH_SHORT).show();
             }
             ArrayList<Channel> vtv = new ArrayList<>();
+            ArrayList<Channel> essential = new ArrayList<>();
             ArrayList<Channel> local = new ArrayList<>();
             ArrayList<Channel> intl = new ArrayList<>();
-            ArrayList<Channel> prime = new ArrayList<>();
             ArrayList<Channel> cab = new ArrayList<>();
             for (Channel c : allChannels) {
-                if ("Kênh VTV".equals(c.category)) vtv.add(c);
-                else if ("Quốc tế".equals(c.category)) intl.add(c);
-                else if ("VTV Prime".equals(c.category)) prime.add(c);
-                else if ("VTVcab".equals(c.category)) cab.add(c);
-                else local.add(c);
+                String lowerName = c.name == null ? "" : c.name.toLowerCase(java.util.Locale.ROOT).trim();
+                boolean isEssential = lowerName.equals("vtv1")
+                        || lowerName.startsWith("vtv1 ")
+                        || lowerName.contains("antv")
+                        || lowerName.contains("qpvn");
+                if (isEssential) {
+                    essential.add(c);
+                }
+                if ("Kênh VTV".equals(c.category)) {
+                    vtv.add(c);
+                } else if ("Quốc tế".equals(c.category)) {
+                    intl.add(c);
+                } else if ("VTVcab".equals(c.category)) {
+                    cab.add(c);
+                } else if (!lowerName.contains("antv") && !lowerName.contains("qpvn")) {
+                    local.add(c);
+                }
             }
             if (!vtv.isEmpty()) vtvChannels = vtv;
+            if (!essential.isEmpty()) essentialChannels = essential;
             if (!local.isEmpty()) localChannels = local;
             if (!intl.isEmpty()) intlChannels = intl;
-            if (!prime.isEmpty()) primeChannels = prime;
             if (!cab.isEmpty()) cabChannels = cab;
             refreshAdapters();
             hideLoading();
@@ -172,23 +191,74 @@ public class MainActivity extends AppCompatActivity {
         rvDrawerMenu = findViewById(R.id.rvDrawerMenu);
         rvDrawerMenu.setLayoutManager(new LinearLayoutManager(this));
         List<String> drawerItems = Arrays.asList(
-                "Trang chủ", "Truyền hình", "Lịch phát sóng", "VTV Prime", "VTVcab", "VOD", "Giải trí"
+                "Trang chủ", "Truyền hình", "Lịch phát sóng", "Kênh thiết yếu", "Địa phương", "Quốc tế", "VTVcab", "Giải trí", "Cài đặt"
         );
         rvDrawerMenu.setAdapter(new DrawerAdapter(drawerItems, (pos, title) -> {
             drawerOverlay.setVisibility(View.GONE);
             if (pos == 1) findViewById(R.id.rvChannels).requestFocus();
             else if (pos == 2) openEpg();
-            else if (pos == 3) findViewById(R.id.rvVtvPrime).requestFocus();
-            else if (pos == 4) findViewById(R.id.rvVtvCab).requestFocus();
-            else if (pos == 5) findViewById(R.id.rvVodMovies).requestFocus();
-            else if (pos == 6) findViewById(R.id.rvEntertainment).requestFocus();
+            else if (pos == 3) findViewById(R.id.rvEssentialChannels).requestFocus();
+            else if (pos == 4) findViewById(R.id.rvLocalChannels).requestFocus();
+            else if (pos == 5) findViewById(R.id.rvIntlChannels).requestFocus();
+            else if (pos == 6) findViewById(R.id.rvVtvCab).requestFocus();
+            else if (pos == 7) findViewById(R.id.rvEntertainment).requestFocus();
+            else if (pos == 8) openSettings();
         }));
 
         rvEpgGrid = findViewById(R.id.rvEpgGrid);
         rvEpgGrid.setLayoutManager(new GridLayoutManager(this, 3));
-        epgAdapter = new EpgAdapter((ch, pos) -> openPlayer(vtvChannels, pos));
+        epgAdapter = new EpgAdapter((ch, pos) -> openPlayer(epgChannels.isEmpty() ? vtvChannels : epgChannels, pos));
         rvEpgGrid.setAdapter(epgAdapter);
         findViewById(R.id.btnCloseEpg).setOnClickListener(v -> epgOverlay.setVisibility(View.GONE));
+
+        drawerOverlay.setOnClickListener(v -> drawerOverlay.setVisibility(View.GONE));
+
+        TextView btnSettingAutoSlide = findViewById(R.id.btnSettingAutoSlide);
+        btnSettingAutoSlide.setText("Tự động chuyển banner (10 giây): " + (autoSlideEnabled ? "Bật" : "Tắt"));
+        btnSettingAutoSlide.setOnClickListener(v -> {
+            autoSlideEnabled = !autoSlideEnabled;
+            getSharedPreferences("vtvgo_lite_prefs", MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("auto_slide", autoSlideEnabled)
+                    .apply();
+            btnSettingAutoSlide.setText("Tự động chuyển banner (10 giây): " + (autoSlideEnabled ? "Bật" : "Tắt"));
+        });
+
+        TextView btnSettingReduceMotion = findViewById(R.id.btnSettingReduceMotion);
+        btnSettingReduceMotion.setText("Chế độ giảm chuyển động: " + (reduceMotionEnabled ? "Bật" : "Tắt"));
+        btnSettingReduceMotion.setOnClickListener(v -> {
+            reduceMotionEnabled = !reduceMotionEnabled;
+            getSharedPreferences("vtvgo_lite_prefs", MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("reduce_motion", reduceMotionEnabled)
+                    .apply();
+            btnSettingReduceMotion.setText("Chế độ giảm chuyển động: " + (reduceMotionEnabled ? "Bật" : "Tắt"));
+        });
+        findViewById(R.id.btnSettingReloadM3u).setOnClickListener(v -> {
+            Toast.makeText(this, "Đang tải lại danh sách kênh M3U...", Toast.LENGTH_SHORT).show();
+            PlaylistRepository.loadChannelsAsync((allChannels, fromNetwork) -> {
+                if (fromNetwork && !allChannels.isEmpty()) {
+                    Toast.makeText(this, "Đã cập nhật " + allChannels.size() + " kênh", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "Không tải được từ mạng", Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+        findViewById(R.id.btnSettingClearCache).setOnClickListener(v -> {
+            Glide.get(this).clearMemory();
+            new Thread(() -> Glide.get(getApplicationContext()).clearDiskCache()).start();
+            Toast.makeText(this, "Đã xóa bộ nhớ đệm", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.btnSettingAbout).setOnClickListener(v -> {
+            aboutOverlay.setVisibility(View.VISIBLE);
+            aboutOverlay.bringToFront();
+            findViewById(R.id.btnCloseAbout).requestFocus();
+        });
+        findViewById(R.id.btnCloseAbout).setOnClickListener(v -> {
+            aboutOverlay.setVisibility(View.GONE);
+            findViewById(R.id.btnSettingAbout).requestFocus();
+        });
+        findViewById(R.id.btnCloseSettings).setOnClickListener(v -> settingsOverlay.setVisibility(View.GONE));
 
         findViewById(R.id.btnExitConfirm).setOnClickListener(v -> finish());
         findViewById(R.id.btnExitCancel).setOnClickListener(v -> exitOverlay.setVisibility(View.GONE));
@@ -201,13 +271,40 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openEpg() {
-        epgAdapter.setChannels(vtvChannels);
+        epgChannels = new ArrayList<>();
+        epgChannels.addAll(vtvChannels);
+        epgChannels.addAll(cabChannels);
+        epgAdapter.setChannels(epgChannels);
         epgOverlay.setVisibility(View.VISIBLE);
         epgOverlay.bringToFront();
         rvEpgGrid.requestFocus();
+        EpgRepository.loadTodayEpgAsync((schedules, fromNetwork) -> {
+            epgAdapter.setSchedules(schedules);
+            TextView tvHeader = findViewById(R.id.tvEpgHeader);
+            if (tvHeader != null) {
+                tvHeader.setText(fromNetwork
+                        ? "Lịch phát sóng hôm nay • vtv.vn / vtvgo.vn / vtvcab.vn"
+                        : "Lịch phát sóng hôm nay (ngoại tuyến)");
+            }
+        });
+    }
+
+    private void openSettings() {
+        settingsOverlay.setVisibility(View.VISIBLE);
+        settingsOverlay.bringToFront();
+        findViewById(R.id.btnSettingAutoSlide).requestFocus();
     }
 
     private void handleBackAction() {
+        if (aboutOverlay.getVisibility() == View.VISIBLE) {
+            aboutOverlay.setVisibility(View.GONE);
+            findViewById(R.id.btnSettingAbout).requestFocus();
+            return;
+        }
+        if (settingsOverlay.getVisibility() == View.VISIBLE) {
+            settingsOverlay.setVisibility(View.GONE);
+            return;
+        }
         if (epgOverlay.getVisibility() == View.VISIBLE) {
             epgOverlay.setVisibility(View.GONE);
             return;
@@ -236,10 +333,6 @@ public class MainActivity extends AppCompatActivity {
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_MENU) {
             openDrawer();
-            return true;
-        }
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
-            handleBackAction();
             return true;
         }
         return super.onKeyDown(keyCode, event);
@@ -284,17 +377,50 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateDots(int active) {
         if (dots == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        int activeW = Math.round(24 * density);
+        int inactiveW = Math.round(8 * density);
         for (int i = 0; i < dots.length; i++) {
-            dots[i].setBackgroundColor(i == active ? 0xFFFFFFFF : 0x55FFFFFF);
+            final View dot = dots[i];
+            final boolean isActive = (i == active);
+            int targetW = isActive ? activeW : inactiveW;
+            int startW = dot.getLayoutParams().width;
+            dot.setBackgroundColor(isActive ? 0xFFFFFFFF : 0x55FFFFFF);
+            if (reduceMotionEnabled) {
+                dot.setAlpha(isActive ? 1f : 0.45f);
+                if (startW != targetW) {
+                    ViewGroup.LayoutParams lp = dot.getLayoutParams();
+                    lp.width = targetW;
+                    dot.setLayoutParams(lp);
+                }
+            } else {
+                dot.animate().alpha(isActive ? 1f : 0.45f).setDuration(280).start();
+                if (startW != targetW) {
+                    ValueAnimator anim = ValueAnimator.ofInt(startW, targetW);
+                    anim.setDuration(280);
+                    anim.setInterpolator(new DecelerateInterpolator());
+                    anim.addUpdateListener(animation -> {
+                        ViewGroup.LayoutParams lp = dot.getLayoutParams();
+                        lp.width = (int) animation.getAnimatedValue();
+                        dot.setLayoutParams(lp);
+                    });
+                    anim.start();
+                }
+            }
         }
     }
 
     private void hideLoading() {
         if (loadingOverlay != null && loadingOverlay.getVisibility() == View.VISIBLE) {
-            loadingOverlay.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+            if (reduceMotionEnabled) {
                 loadingOverlay.setVisibility(View.GONE);
                 findViewById(R.id.rvChannels).requestFocus();
-            }).start();
+            } else {
+                loadingOverlay.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+                    loadingOverlay.setVisibility(View.GONE);
+                    findViewById(R.id.rvChannels).requestFocus();
+                }).start();
+            }
         }
     }
 
@@ -323,19 +449,19 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupHorizontalRow(int viewId, ChannelAdapter adapter) {
         RecyclerView rv = findViewById(viewId);
-        rv.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        rv.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        LinearLayoutManager lm = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+        lm.setReverseLayout(false);
+        rv.setLayoutManager(lm);
         rv.setAdapter(adapter);
     }
 
     private void refreshAdapters() {
         vtvAdapter.setChannels(vtvChannels);
+        essentialAdapter.setChannels(essentialChannels);
         localAdapter.setChannels(localChannels);
         intlAdapter.setChannels(intlChannels);
-        primeAdapter.setChannels(primeChannels);
         cabAdapter.setChannels(cabChannels);
-        vodMoviesAdapter.setChannels(vodMovies);
-        vodDramaAdapter.setChannels(vodDrama);
-        vodAnimeAdapter.setChannels(vodAnime);
         entertainmentAdapter.setChannels(entertainmentItems);
         if (epgAdapter != null) epgAdapter.setChannels(vtvChannels);
     }

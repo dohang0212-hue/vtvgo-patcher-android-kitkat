@@ -9,6 +9,13 @@
     android:focusableInTouchMode="false"
     android:padding="10dp">
 
+    <com.vtvgotv.kitkat.ui.GridLoadingView
+        android:id="@+id/logoLoading"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
     <ImageView
         android:id="@+id/ivChannelLogo"
         android:layout_width="match_parent"

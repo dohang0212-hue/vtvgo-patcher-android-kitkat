@@ -57,15 +57,33 @@
         </LinearLayout>
 
         <!-- Hero Carousel matching video -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvHeroCarousel"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="226dp"
-            android:clipToPadding="false"
-            android:paddingStart="180dp"
-            android:paddingEnd="180dp"
-            android:nextFocusUp="@+id/rvTopPills"
-            android:nextFocusDown="@+id/rvChannels" />
+            android:layout_height="226dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvHeroCarousel"
+                android:layout_width="match_parent"
+                android:layout_height="226dp"
+                android:clipToPadding="false"
+                android:layoutDirection="ltr"
+                android:paddingStart="180dp"
+                android:paddingEnd="180dp"
+                android:nextFocusUp="@+id/rvTopPills"
+                android:nextFocusDown="@+id/rvChannels" />
+
+            <View
+                android:layout_width="150dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="start"
+                android:background="@drawable/bg_hero_fade_left" />
+
+            <View
+                android:layout_width="150dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:background="@drawable/bg_hero_fade_right" />
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/heroDots"
@@ -74,6 +92,11 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_dots_pill"
+            android:paddingStart="10dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="5dp"
             android:orientation="horizontal">
 
             <View
@@ -110,13 +133,30 @@
             android:id="@+id/rvChannels"
             android:layout_width="match_parent"
             android:layout_height="76dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="16dp"
+            android:layoutDirection="ltr" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Kênh thiết yếu và địa phương"
+            android:text="Kênh thiết yếu"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvEssentialChannels"
+            android:layout_width="match_parent"
+            android:layout_height="76dp"
+            android:layout_marginBottom="16dp"
+            android:layoutDirection="ltr" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Kênh địa phương"
             android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -125,7 +165,8 @@
             android:id="@+id/rvLocalChannels"
             android:layout_width="match_parent"
             android:layout_height="76dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="16dp"
+            android:layoutDirection="ltr" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -140,22 +181,8 @@
             android:id="@+id/rvIntlChannels"
             android:layout_width="match_parent"
             android:layout_height="76dp"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="VTV Prime"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvVtvPrime"
-            android:layout_width="match_parent"
-            android:layout_height="76dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="16dp"
+            android:layoutDirection="ltr" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -170,52 +197,8 @@
             android:id="@+id/rvVtvCab"
             android:layout_width="match_parent"
             android:layout_height="76dp"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="VOD • Phim điện ảnh"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvVodMovies"
-            android:layout_width="match_parent"
-            android:layout_height="76dp"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="VOD • Phim truyện"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvVodDrama"
-            android:layout_width="match_parent"
-            android:layout_height="76dp"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="VOD • Phim anime"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvVodAnime"
-            android:layout_width="match_parent"
-            android:layout_height="76dp"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="16dp"
+            android:layoutDirection="ltr" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -229,7 +212,8 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvEntertainment"
             android:layout_width="match_parent"
-            android:layout_height="76dp" />
+            android:layout_height="76dp"
+            android:layoutDirection="ltr" />
 
     </LinearLayout>
 </ScrollView>
@@ -257,7 +241,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Lịch phát sóng • Hôm nay"
+                android:id="@+id/tvEpgHeader"
+                android:text="Lịch phát sóng • vtv.vn / vtvgo.vn / vtvcab.vn"
                 android:textColor="#FFFFFF"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -313,12 +298,246 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Exit Confirmation Dialog (matching video 01:26) -->
+    <!-- Settings Overlay -->
+    <LinearLayout
+        android:id="@+id/settingsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#EE070B16"
+        android:clickable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="520dp"
+            android:layout_height="wrap_content"
+            android:background="#11182B"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Cài đặt"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btnCloseSettings"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_top_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="Đóng"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnSettingAutoSlide"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_drawer_item"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="Tự động chuyển banner (10 giây): Bật"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btnSettingReduceMotion"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_drawer_item"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="Chế độ giảm chuyển động: Tắt"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btnSettingReloadM3u"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_drawer_item"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="Tải lại danh sách kênh M3U"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btnSettingClearCache"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_drawer_item"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="Xóa bộ nhớ đệm (Cache)"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/btnSettingAbout"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_drawer_item"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="Giới thiệu ứng dụng"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="VTVgo LITE 0.1.8 dev • Android 4.4+ • Nguồn: tinyurl.com/SmolTeleLite"
+                android:textColor="#9AA5BE"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Ghi chú: Sản phẩm này không phải do Đài Truyền hình Việt Nam tạo."
+                android:textColor="#94A3B8"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+
+    <!-- About / Giới thiệu Overlay -->
+    <LinearLayout
+        android:id="@+id/aboutOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#EE070B16"
+        android:clickable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="520dp"
+            android:layout_height="wrap_content"
+            android:background="#11182B"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="26dp">
+
+            <ImageView
+                android:layout_width="130dp"
+                android:layout_height="56dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/vtvgo_logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Giới thiệu VTVgo LITE"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:text="Ứng dụng xem truyền hình trực tuyến gọn nhẹ, không quảng cáo, tối ưu điều khiển bằng remote cho TV chạy Android 4.4 (KitKat) trở lên."
+                android:textColor="#CBD5E1"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Phiên bản 0.1.8 dev • Danh sách kênh: tinyurl.com/SmolTeleLite"
+                android:textColor="#9AA5BE"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Ghi chú: Sản phẩm này không phải do Đài Truyền hình Việt Nam tạo."
+                android:textColor="#94A3B8"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="BẢN QUYỀN THUỘC ĐÀI TRUYỀN HÌNH VIỆT NAM VTV"
+                android:textColor="#E2E8F0"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnCloseAbout"
+                android:layout_width="140dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_top_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="Đóng"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Exit Confirmation Dialog -->
     <LinearLayout
         android:id="@+id/exitOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#E6060814"
+        android:clickable="true"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="gone">
@@ -360,8 +579,10 @@
                 android:layout_height="44dp"
                 android:layout_marginEnd="16dp"
                 android:background="@drawable/bg_drawer_item"
+                android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:nextFocusRight="@+id/btnExitCancel"
                 android:text="Đồng ý"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
@@ -372,8 +593,10 @@
                 android:layout_width="140dp"
                 android:layout_height="44dp"
                 android:background="@drawable/bg_top_pill"
+                android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
+                android:nextFocusLeft="@+id/btnExitConfirm"
                 android:text="Hủy"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"

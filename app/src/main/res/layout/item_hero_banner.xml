@@ -15,6 +15,12 @@
 
     <View
         android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_hero_bottom_fade" />
+
+    <View
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/bg_hero_frame" />
 </FrameLayout>

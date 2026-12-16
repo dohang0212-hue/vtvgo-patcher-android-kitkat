@@ -29,10 +29,16 @@ public final class SampleCatalog {
         return ContentFilter.filterList(raw);
     }
 
+    public static List<Channel> getEssentialChannels() {
+        List<Channel> raw = new ArrayList<>();
+        raw.add(new Channel("vtv1_ess", "VTV1", "Kênh thiết yếu", "", "https://example.com/vtv1.m3u8", ""));
+        raw.add(new Channel("antv", "ANTV", "Kênh thiết yếu", "", "https://example.com/antv.m3u8", ""));
+        raw.add(new Channel("qpvn", "QPVN", "Kênh thiết yếu", "", "https://example.com/qpvn.m3u8", ""));
+        return ContentFilter.filterChannels(raw);
+    }
+
     public static List<Channel> getLocalChannels() {
         List<Channel> raw = new ArrayList<>();
-        raw.add(new Channel("antv", "ANTV", "Địa phương & Thiết yếu", "", "https://example.com/antv.m3u8", ""));
-        raw.add(new Channel("qpvn", "QPVN", "Địa phương & Thiết yếu", "", "https://example.com/qpvn.m3u8", ""));
         raw.add(new Channel("h1", "Hà Nội 1", "Địa phương & Thiết yếu", "", "https://example.com/h1.m3u8", ""));
         raw.add(new Channel("h2", "Hà Nội 2", "Địa phương & Thiết yếu", "", "https://example.com/h2.m3u8", ""));
         raw.add(new Channel("hy", "Hưng Yên", "Địa phương & Thiết yếu", "", "https://example.com/hy.m3u8", ""));
@@ -126,9 +132,9 @@ public final class SampleCatalog {
     public static List<Channel> getAllFallbackChannels() {
         List<Channel> all = new ArrayList<>();
         all.addAll(getVtvChannels());
+        all.addAll(getEssentialChannels());
         all.addAll(getLocalChannels());
         all.addAll(getInternationalChannels());
-        all.addAll(getVtvPrimeChannels());
         all.addAll(getVtvCabChannels());
         return all;
     }
