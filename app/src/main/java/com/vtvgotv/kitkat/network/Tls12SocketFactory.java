@@ -6,6 +6,7 @@ import java.net.InetAddress;
 import java.net.Socket;
 import java.security.KeyStore;
 import java.util.Arrays;
+import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
@@ -15,14 +16,7 @@ import javax.net.ssl.X509TrustManager;
 import okhttp3.ConnectionSpec;
 import okhttp3.OkHttpClient;
 import okhttp3.TlsVersion;
-SSLContext sc = SSLContext.getInstance("TLSv1.2");
-                sc.init(null, new TrustManager[]{trustManager}, null);
-                Tls12SocketFactory tls12Factory = new Tls12SocketFactory(sc.getSocketFactory());
-                HttpsURLConnection.setDefaultSSLSocketFactory(tls12Factory);
-                client.sslSocketFactory(tls12Factory, trustManager);
-/**
- * Enables TLS 1.2 on Android 4.4 (API 19) so HTTPS .m3u8 streams and images work reliably.
- */
+
 public class Tls12SocketFactory extends SSLSocketFactory {
     private static final String[] TLS_V12_ONLY = {"TLSv1.2"};
     private final SSLSocketFactory delegate;
@@ -86,7 +80,9 @@ public class Tls12SocketFactory extends SSLSocketFactory {
 
                 SSLContext sc = SSLContext.getInstance("TLSv1.2");
                 sc.init(null, new TrustManager[]{trustManager}, null);
-                client.sslSocketFactory(new Tls12SocketFactory(sc.getSocketFactory()), trustManager);
+                Tls12SocketFactory tls12Factory = new Tls12SocketFactory(sc.getSocketFactory());
+                HttpsURLConnection.setDefaultSSLSocketFactory(tls12Factory);
+                client.sslSocketFactory(tls12Factory, trustManager);
 
                 ConnectionSpec cs = new ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
                         .tlsVersions(TlsVersion.TLS_1_2)
