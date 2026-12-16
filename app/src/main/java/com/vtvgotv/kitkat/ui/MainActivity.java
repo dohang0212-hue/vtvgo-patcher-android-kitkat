@@ -196,13 +196,40 @@ public class MainActivity extends AppCompatActivity {
 
     private void openDrawer() {
         drawerOverlay.setVisibility(View.VISIBLE);
+        drawerOverlay.bringToFront();
         rvDrawerMenu.requestFocus();
     }
 
     private void openEpg() {
         epgAdapter.setChannels(vtvChannels);
         epgOverlay.setVisibility(View.VISIBLE);
+        epgOverlay.bringToFront();
         rvEpgGrid.requestFocus();
+    }
+
+    private void handleBackAction() {
+        if (epgOverlay.getVisibility() == View.VISIBLE) {
+            epgOverlay.setVisibility(View.GONE);
+            return;
+        }
+        if (exitOverlay.getVisibility() == View.VISIBLE) {
+            exitOverlay.setVisibility(View.GONE);
+            return;
+        }
+        if (drawerOverlay.getVisibility() == View.VISIBLE) {
+            drawerOverlay.setVisibility(View.GONE);
+            exitOverlay.setVisibility(View.VISIBLE);
+            exitOverlay.bringToFront();
+            findViewById(R.id.btnExitCancel).requestFocus();
+            return;
+        }
+        openDrawer();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        handleBackAction();
     }
 
     @Override
@@ -212,20 +239,7 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (drawerOverlay.getVisibility() == View.VISIBLE) {
-                drawerOverlay.setVisibility(View.GONE);
-                return true;
-            }
-            if (epgOverlay.getVisibility() == View.VISIBLE) {
-                epgOverlay.setVisibility(View.GONE);
-                return true;
-            }
-            if (exitOverlay.getVisibility() == View.VISIBLE) {
-                exitOverlay.setVisibility(View.GONE);
-                return true;
-            }
-            exitOverlay.setVisibility(View.VISIBLE);
-            findViewById(R.id.btnExitCancel).requestFocus();
+            handleBackAction();
             return true;
         }
         return super.onKeyDown(keyCode, event);
