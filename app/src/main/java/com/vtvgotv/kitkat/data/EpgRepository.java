@@ -123,7 +123,7 @@ public final class EpgRepository {
     private static String cleanText(String raw) {
         if (raw == null) return "";
         return raw.replace("&amp;", "&")
-                .replace("&quot;", """)
+                .replace("&quot;", "\"")
                 .replace("&#39;", "'")
                 .replaceAll("<[^>]*>", "")
                 .replaceAll("\\s+", " ")
