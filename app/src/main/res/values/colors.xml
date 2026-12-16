@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#0D1117</color>
+    <color name="bg_sidebar">#161B22</color>
+    <color name="bg_card">#1F2630</color>
+    <color name="vtv_red">#E50914</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#9BA3B0</color>
+    <color name="focus_stroke">#00D4FF</color>
+</resources>
