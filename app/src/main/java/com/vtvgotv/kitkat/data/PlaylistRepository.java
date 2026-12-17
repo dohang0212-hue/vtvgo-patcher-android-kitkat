@@ -1,5 +1,6 @@
 package com.vtvgotv.kitkat.data;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import com.vtvgotv.kitkat.model.Channel;
@@ -11,19 +12,41 @@ import okhttp3.Response;
 
 public final class PlaylistRepository {
 
+    public static final String PREF_CUSTOM_M3U_URL = "custom_m3u_url";
+
     public interface Callback {
         void onLoaded(List<Channel> channels, boolean fromNetwork);
     }
 
     private PlaylistRepository() {}
 
+    public static String getActiveUrl(Context context) {
+        String custom = context.getSharedPreferences("vtvgo_lite_prefs", Context.MODE_PRIVATE)
+                .getString(PREF_CUSTOM_M3U_URL, "");
+        if (custom != null && !custom.trim().isEmpty()) {
+            return custom.trim();
+        }
+        return SampleCatalog.DEFAULT_M3U_URL;
+    }
+
     public static void loadChannelsAsync(Callback callback) {
+        loadChannelsAsync(SampleCatalog.DEFAULT_M3U_URL, callback);
+    }
+
+    public static void loadChannelsAsync(Context context, Callback callback) {
+        loadChannelsAsync(getActiveUrl(context), callback);
+    }
+
+    public static void loadChannelsAsync(String url, Callback callback) {
+        final String targetUrl = (url != null && !url.trim().isEmpty())
+                ? url.trim()
+                : SampleCatalog.DEFAULT_M3U_URL;
         Handler mainHandler = new Handler(Looper.getMainLooper());
         new Thread(() -> {
-            List<Channel> parsed = fetchFromUrl(SampleCatalog.DEFAULT_M3U_URL);
+            List<Channel> parsed = fetchFromUrl(targetUrl);
             if (parsed == null || parsed.isEmpty()) {
                 try {
-                    String encoded = URLEncoder.encode(SampleCatalog.DEFAULT_M3U_URL, "UTF-8");
+                    String encoded = URLEncoder.encode(targetUrl, "UTF-8");
                     parsed = fetchFromUrl(SampleCatalog.PROXY_PREFIX + encoded);
                 } catch (Exception ignored) {
                 }

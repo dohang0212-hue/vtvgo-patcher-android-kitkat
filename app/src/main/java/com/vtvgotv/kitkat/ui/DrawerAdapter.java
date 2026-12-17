@@ -56,7 +56,7 @@ public class DrawerAdapter extends RecyclerView.Adapter<DrawerAdapter.ViewHolder
         if (title.contains("thiết yếu")) return R.drawable.ic_nav_essential;
         if (title.contains("Địa phương")) return R.drawable.ic_nav_local;
         if (title.contains("Quốc tế")) return R.drawable.ic_nav_intl;
-        if (title.contains("VTVcab")) return R.drawable.ic_nav_vtvcab;
+        if (title.contains("VTVcab") || title.contains("SCTV")) return R.drawable.ic_nav_vtvcab;
         if (title.contains("Giải trí")) return R.drawable.ic_nav_entertainment;
         if (title.contains("Cài đặt")) return R.drawable.ic_nav_settings;
         return R.drawable.ic_nav_tv;

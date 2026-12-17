@@ -22,6 +22,8 @@ public final class M3uParser {
         String currentName = null;
         String currentLogo = "";
         String currentGroup = "";
+        String currentUserAgent = "";
+        String currentReferrer = "";
 
         for (String rawLine : lines) {
             String line = rawLine.trim();
@@ -39,17 +41,49 @@ public final class M3uParser {
 
                 Matcher mGroup = GROUP_PATTERN.matcher(line);
                 currentGroup = mGroup.find() ? mGroup.group(1) : "";
+                currentUserAgent = "";
+                currentReferrer = "";
+            } else if (line.startsWith("#EXTVLCOPT:")) {
+                String opt = line.substring("#EXTVLCOPT:".length()).trim();
+                String optLower = opt.toLowerCase(Locale.ROOT);
+                if (optLower.startsWith("http-user-agent=")) {
+                    currentUserAgent = opt.substring("http-user-agent=".length()).trim();
+                } else if (optLower.startsWith("http-referrer=")) {
+                    currentReferrer = opt.substring("http-referrer=".length()).trim();
+                } else if (optLower.startsWith("http-referer=")) {
+                    currentReferrer = opt.substring("http-referer=".length()).trim();
+                }
             } else if (!line.startsWith("#") && (line.startsWith("http://") || line.startsWith("https://"))) {
+                String streamUrl = line;
+                String ua = currentUserAgent;
+                String ref = currentReferrer;
+
+                int pipeIdx = line.indexOf('|');
+                if (pipeIdx > 0) {
+                    streamUrl = line.substring(0, pipeIdx).trim();
+                    String headerPart = line.substring(pipeIdx + 1).trim();
+                    for (String kv : headerPart.split("&")) {
+                        int eq = kv.indexOf('=');
+                        if (eq <= 0) continue;
+                        String k = kv.substring(0, eq).trim().toLowerCase(Locale.ROOT);
+                        String v = kv.substring(eq + 1).trim();
+                        if (k.equals("user-agent") && !v.isEmpty()) ua = v;
+                        if ((k.equals("referer") || k.equals("referrer")) && !v.isEmpty()) ref = v;
+                    }
+                }
+
                 if (currentName != null
                         && ContentFilter.isAllowed(currentName)
                         && ContentFilter.isAllowed(currentGroup)) {
                     String cat = detectCategory(currentName, currentGroup);
                     String id = currentName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
-                    list.add(new Channel(id, currentName, cat, "", line, currentLogo));
+                    list.add(new Channel(id, currentName, cat, "", streamUrl, currentLogo, ua, ref));
                 }
                 currentName = null;
                 currentLogo = "";
                 currentGroup = "";
+                currentUserAgent = "";
+                currentReferrer = "";
             }
         }
         return list;
@@ -63,6 +97,9 @@ public final class M3uParser {
 
     private static String detectCategory(String name, String group) {
         String combined = (name + " " + group).toLowerCase(Locale.ROOT);
+        if (combined.contains("sctv") || combined.contains("s sport") || combined.contains("ssport")) {
+            return "SCTV";
+        }
         if (combined.contains("vtvcab") || combined.contains("on sports")
                 || combined.contains("on football") || combined.contains("on cine")
                 || combined.contains("on movies") || combined.contains("on kids")

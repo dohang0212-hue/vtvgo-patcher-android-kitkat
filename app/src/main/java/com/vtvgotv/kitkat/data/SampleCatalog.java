@@ -84,6 +84,19 @@ public final class SampleCatalog {
         return ContentFilter.filterList(raw);
     }
 
+    public static List<Channel> getSctvChannels() {
+        List<Channel> raw = new ArrayList<>();
+        raw.add(new Channel("sctv1", "SCTV1", "SCTV", "", "https://example.com/sctv1.m3u8", ""));
+        raw.add(new Channel("sctv2", "SCTV2", "SCTV", "", "https://example.com/sctv2.m3u8", ""));
+        raw.add(new Channel("sctv4", "SCTV4", "SCTV", "", "https://example.com/sctv4.m3u8", ""));
+        raw.add(new Channel("sctv6", "SCTV6", "SCTV", "", "https://example.com/sctv6.m3u8", ""));
+        raw.add(new Channel("sctv9", "SCTV9", "SCTV", "", "https://example.com/sctv9.m3u8", ""));
+        raw.add(new Channel("sctv14", "SCTV14", "SCTV", "", "https://example.com/sctv14.m3u8", ""));
+        raw.add(new Channel("sctv15", "SCTV15", "SCTV", "", "https://example.com/sctv15.m3u8", ""));
+        raw.add(new Channel("sctv17", "SCTV17", "SCTV", "", "https://example.com/sctv17.m3u8", ""));
+        return ContentFilter.filterList(raw);
+    }
+
     public static List<Channel> getVodMovies() {
         List<Channel> raw = new ArrayList<>();
         raw.add(new Channel("vod_movie_1", "Phim Điện Ảnh Việt", "Phim điện ảnh", "", "https://example.com/movie1.m3u8", ""));
@@ -136,6 +149,7 @@ public final class SampleCatalog {
         all.addAll(getLocalChannels());
         all.addAll(getInternationalChannels());
         all.addAll(getVtvCabChannels());
+        all.addAll(getSctvChannels());
         return all;
     }
 

@@ -13,6 +13,9 @@ import android.content.SharedPreferences;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
+import android.text.InputType;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -57,6 +60,7 @@ public class MainActivity extends AppCompatActivity {
     private ChannelAdapter localAdapter;
     private ChannelAdapter intlAdapter;
     private ChannelAdapter cabAdapter;
+    private ChannelAdapter sctvAdapter;
     private ChannelAdapter entertainmentAdapter;
     private EpgAdapter epgAdapter;
 
@@ -65,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
     private ArrayList<Channel> localChannels = new ArrayList<>();
     private ArrayList<Channel> intlChannels = new ArrayList<>();
     private ArrayList<Channel> cabChannels = new ArrayList<>();
+    private ArrayList<Channel> sctvChannels = new ArrayList<>();
     private ArrayList<Channel> entertainmentItems = new ArrayList<>();
     private ArrayList<Channel> epgChannels = new ArrayList<>();
 
@@ -109,15 +114,16 @@ public class MainActivity extends AppCompatActivity {
 
         RecyclerView rvTopPills = findViewById(R.id.rvTopPills);
         rvTopPills.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        List<String> pills = Arrays.asList("Trang chủ", "Truyền hình", "Thiết yếu", "Địa phương", "Quốc tế", "VTVcab", "Giải trí", "Cài đặt");
+        List<String> pills = Arrays.asList("Trang chủ", "Truyền hình", "Thiết yếu", "Địa phương", "Quốc tế", "VTVcab", "SCTV", "Giải trí", "Cài đặt");
         rvTopPills.setAdapter(new TopPillAdapter(pills, (pos, title) -> {
             if (pos == 1) findViewById(R.id.rvChannels).requestFocus();
             else if (pos == 2) findViewById(R.id.rvEssentialChannels).requestFocus();
             else if (pos == 3) findViewById(R.id.rvLocalChannels).requestFocus();
             else if (pos == 4) findViewById(R.id.rvIntlChannels).requestFocus();
             else if (pos == 5) findViewById(R.id.rvVtvCab).requestFocus();
-            else if (pos == 6) findViewById(R.id.rvEntertainment).requestFocus();
-            else if (pos == 7) openSettings();
+            else if (pos == 6) findViewById(R.id.rvSctv).requestFocus();
+            else if (pos == 7) findViewById(R.id.rvEntertainment).requestFocus();
+            else if (pos == 8) openSettings();
         }));
 
         vtvAdapter = createChannelAdapter(() -> vtvChannels);
@@ -125,6 +131,7 @@ public class MainActivity extends AppCompatActivity {
         localAdapter = createChannelAdapter(() -> localChannels);
         intlAdapter = createChannelAdapter(() -> intlChannels);
         cabAdapter = createChannelAdapter(() -> cabChannels);
+        sctvAdapter = createChannelAdapter(() -> sctvChannels);
         entertainmentAdapter = createChannelAdapter(() -> entertainmentItems);
 
         setupHorizontalRow(R.id.rvChannels, vtvAdapter);
@@ -132,6 +139,7 @@ public class MainActivity extends AppCompatActivity {
         setupHorizontalRow(R.id.rvLocalChannels, localAdapter);
         setupHorizontalRow(R.id.rvIntlChannels, intlAdapter);
         setupHorizontalRow(R.id.rvVtvCab, cabAdapter);
+        setupHorizontalRow(R.id.rvSctv, sctvAdapter);
         setupHorizontalRow(R.id.rvEntertainment, entertainmentAdapter);
 
         vtvChannels = new ArrayList<>(SampleCatalog.getVtvChannels());
@@ -139,48 +147,15 @@ public class MainActivity extends AppCompatActivity {
         localChannels = new ArrayList<>(SampleCatalog.getLocalChannels());
         intlChannels = new ArrayList<>(SampleCatalog.getInternationalChannels());
         cabChannels = new ArrayList<>(SampleCatalog.getVtvCabChannels());
+        sctvChannels = new ArrayList<>(SampleCatalog.getSctvChannels());
         entertainmentItems = new ArrayList<>(SampleCatalog.getEntertainmentItems());
         refreshAdapters();
 
         autoSlideHandler.postDelayed(this::hideLoading, 1500);
         autoSlideHandler.postDelayed(autoSlideRunnable, 10000);
 
-        PlaylistRepository.loadChannelsAsync((allChannels, fromNetwork) -> {
-            if (!fromNetwork) {
-                Toast.makeText(this, "Không tải được danh sách M3U từ mạng, đang dùng danh sách mẫu", Toast.LENGTH_LONG).show();
-            } else {
-                Toast.makeText(this, "Đã tải " + allChannels.size() + " kênh từ M3U", Toast.LENGTH_SHORT).show();
-            }
-            ArrayList<Channel> vtv = new ArrayList<>();
-            ArrayList<Channel> essential = new ArrayList<>();
-            ArrayList<Channel> local = new ArrayList<>();
-            ArrayList<Channel> intl = new ArrayList<>();
-            ArrayList<Channel> cab = new ArrayList<>();
-            for (Channel c : allChannels) {
-                String lowerName = c.name == null ? "" : c.name.toLowerCase(java.util.Locale.ROOT).trim();
-                boolean isEssential = lowerName.equals("vtv1")
-                        || lowerName.startsWith("vtv1 ")
-                        || lowerName.contains("antv")
-                        || lowerName.contains("qpvn");
-                if (isEssential) {
-                    essential.add(c);
-                }
-                if ("Kênh VTV".equals(c.category)) {
-                    vtv.add(c);
-                } else if ("Quốc tế".equals(c.category)) {
-                    intl.add(c);
-                } else if ("VTVcab".equals(c.category)) {
-                    cab.add(c);
-                } else if (!lowerName.contains("antv") && !lowerName.contains("qpvn")) {
-                    local.add(c);
-                }
-            }
-            if (!vtv.isEmpty()) vtvChannels = vtv;
-            if (!essential.isEmpty()) essentialChannels = essential;
-            if (!local.isEmpty()) localChannels = local;
-            if (!intl.isEmpty()) intlChannels = intl;
-            if (!cab.isEmpty()) cabChannels = cab;
-            refreshAdapters();
+        PlaylistRepository.loadChannelsAsync(this, (allChannels, fromNetwork) -> {
+            applyLoadedChannels(allChannels, fromNetwork);
             hideLoading();
         });
     }
@@ -191,7 +166,7 @@ public class MainActivity extends AppCompatActivity {
         rvDrawerMenu = findViewById(R.id.rvDrawerMenu);
         rvDrawerMenu.setLayoutManager(new LinearLayoutManager(this));
         List<String> drawerItems = Arrays.asList(
-                "Trang chủ", "Truyền hình", "Lịch phát sóng", "Kênh thiết yếu", "Địa phương", "Quốc tế", "VTVcab", "Giải trí", "Cài đặt"
+                "Trang chủ", "Truyền hình", "Lịch phát sóng", "Kênh thiết yếu", "Địa phương", "Quốc tế", "VTVcab", "SCTV", "Giải trí", "Cài đặt"
         );
         rvDrawerMenu.setAdapter(new DrawerAdapter(drawerItems, (pos, title) -> {
             drawerOverlay.setVisibility(View.GONE);
@@ -201,8 +176,9 @@ public class MainActivity extends AppCompatActivity {
             else if (pos == 4) findViewById(R.id.rvLocalChannels).requestFocus();
             else if (pos == 5) findViewById(R.id.rvIntlChannels).requestFocus();
             else if (pos == 6) findViewById(R.id.rvVtvCab).requestFocus();
-            else if (pos == 7) findViewById(R.id.rvEntertainment).requestFocus();
-            else if (pos == 8) openSettings();
+            else if (pos == 7) findViewById(R.id.rvSctv).requestFocus();
+            else if (pos == 8) findViewById(R.id.rvEntertainment).requestFocus();
+            else if (pos == 9) openSettings();
         }));
 
         rvEpgGrid = findViewById(R.id.rvEpgGrid);
@@ -234,15 +210,10 @@ public class MainActivity extends AppCompatActivity {
                     .apply();
             btnSettingReduceMotion.setText("Chế độ giảm chuyển động: " + (reduceMotionEnabled ? "Bật" : "Tắt"));
         });
+        findViewById(R.id.btnSettingCustomIptv).setOnClickListener(v -> showCustomIptvDialog());
         findViewById(R.id.btnSettingReloadM3u).setOnClickListener(v -> {
             Toast.makeText(this, "Đang tải lại danh sách kênh M3U...", Toast.LENGTH_SHORT).show();
-            PlaylistRepository.loadChannelsAsync((allChannels, fromNetwork) -> {
-                if (fromNetwork && !allChannels.isEmpty()) {
-                    Toast.makeText(this, "Đã cập nhật " + allChannels.size() + " kênh", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(this, "Không tải được từ mạng", Toast.LENGTH_SHORT).show();
-                }
-            });
+            PlaylistRepository.loadChannelsAsync(this, this::applyLoadedChannels);
         });
         findViewById(R.id.btnSettingClearCache).setOnClickListener(v -> {
             Glide.get(this).clearMemory();
@@ -456,12 +427,91 @@ public class MainActivity extends AppCompatActivity {
         rv.setAdapter(adapter);
     }
 
+    private void applyLoadedChannels(List<Channel> allChannels, boolean fromNetwork) {
+        if (!fromNetwork) {
+            Toast.makeText(this, "Không tải được danh sách M3U từ mạng, đang dùng danh sách mẫu", Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(this, "Đã tải " + allChannels.size() + " kênh từ M3U", Toast.LENGTH_SHORT).show();
+        }
+        ArrayList<Channel> vtv = new ArrayList<>();
+        ArrayList<Channel> essential = new ArrayList<>();
+        ArrayList<Channel> local = new ArrayList<>();
+        ArrayList<Channel> intl = new ArrayList<>();
+        ArrayList<Channel> cab = new ArrayList<>();
+        ArrayList<Channel> sctv = new ArrayList<>();
+        for (Channel c : allChannels) {
+            String lowerName = c.name == null ? "" : c.name.toLowerCase(java.util.Locale.ROOT).trim();
+            boolean isEssential = lowerName.equals("vtv1")
+                    || lowerName.startsWith("vtv1 ")
+                    || lowerName.contains("antv")
+                    || lowerName.contains("qpvn");
+            if (isEssential) {
+                essential.add(c);
+            }
+            if ("Kênh VTV".equals(c.category)) {
+                vtv.add(c);
+            } else if ("Quốc tế".equals(c.category)) {
+                intl.add(c);
+            } else if ("VTVcab".equals(c.category)) {
+                cab.add(c);
+            } else if ("SCTV".equals(c.category) || lowerName.contains("sctv")) {
+                sctv.add(c);
+            } else if (!lowerName.contains("antv") && !lowerName.contains("qpvn")) {
+                local.add(c);
+            }
+        }
+        if (!vtv.isEmpty()) vtvChannels = vtv;
+        if (!essential.isEmpty()) essentialChannels = essential;
+        if (!local.isEmpty()) localChannels = local;
+        if (!intl.isEmpty()) intlChannels = intl;
+        if (!cab.isEmpty()) cabChannels = cab;
+        if (!sctv.isEmpty()) sctvChannels = sctv;
+        refreshAdapters();
+    }
+
+    private void showCustomIptvDialog() {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint("https://example.com/list.m3u");
+        input.setText(PlaylistRepository.getActiveUrl(this));
+        input.setSelection(input.getText().length());
+
+        new AlertDialog.Builder(this)
+                .setTitle("Tùy chỉnh link IPTV (M3U)")
+                .setMessage("Nhập đường dẫn danh sách M3U/M3U8 của bạn:")
+                .setView(input)
+                .setPositiveButton("Lưu & Tải lại", (dialog, which) -> {
+                    String newUrl = input.getText().toString().trim();
+                    if (newUrl.isEmpty()) {
+                        Toast.makeText(this, "Vui lòng nhập link hợp lệ", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    getSharedPreferences("vtvgo_lite_prefs", MODE_PRIVATE)
+                            .edit()
+                            .putString(PlaylistRepository.PREF_CUSTOM_M3U_URL, newUrl)
+                            .apply();
+                    Toast.makeText(this, "Đã lưu link IPTV, đang tải kênh...", Toast.LENGTH_SHORT).show();
+                    PlaylistRepository.loadChannelsAsync(newUrl, this::applyLoadedChannels);
+                })
+                .setNeutralButton("Mặc định", (dialog, which) -> {
+                    getSharedPreferences("vtvgo_lite_prefs", MODE_PRIVATE)
+                            .edit()
+                            .remove(PlaylistRepository.PREF_CUSTOM_M3U_URL)
+                            .apply();
+                    Toast.makeText(this, "Đã khôi phục link mặc định", Toast.LENGTH_SHORT).show();
+                    PlaylistRepository.loadChannelsAsync(this, this::applyLoadedChannels);
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
     private void refreshAdapters() {
         vtvAdapter.setChannels(vtvChannels);
         essentialAdapter.setChannels(essentialChannels);
         localAdapter.setChannels(localChannels);
         intlAdapter.setChannels(intlChannels);
         cabAdapter.setChannels(cabChannels);
+        sctvAdapter.setChannels(sctvChannels);
         entertainmentAdapter.setChannels(entertainmentItems);
         if (epgAdapter != null) epgAdapter.setChannels(vtvChannels);
     }
